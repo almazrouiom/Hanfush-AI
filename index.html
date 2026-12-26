@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanfush AI</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:20px}.sub{color:#94a3b8;font-size:13px}
+#log{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.msg{padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.7}
+.me{background:#1d4ed8;align-self:flex-start}.ai{background:#1e293b;align-self:flex-end}
+form{display:flex;gap:8px;position:sticky;bottom:12px}
+input{flex:1;padding:12px;border-radius:12px;border:1px solid #334155;background:#020617;color:#e2e8f0;font-size:16px}
+button{padding:12px 18px;border:0;border-radius:12px;background:#22c55e;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+</style></head><body><main>
+<h1>🤖 Hanfush AI</h1>
+<div class="sub">نموذج Qwen2.5 1.5B يعمل على خادم مجاني — الرد قد يستغرق ١٥–٦٠ ثانية.</div>
+<div id="log"></div>
+<form id="f"><input id="q" placeholder="اكتب سؤالك…" autocomplete="off"><button id="b">إرسال</button></form>
+</main><script>
+const log=document.getElementById('log'),f=document.getElementById('f'),q=document.getElementById('q'),b=document.getElementById('b');
+let key=new URLSearchParams(location.search).get('k')||localStorage.getItem('hanfushKey')||'';
+if(key)localStorage.setItem('hanfushKey',key);
+let backend='';
+fetch('config.json?t='+Date.now()).then(r=>r.json()).then(c=>backend=c.backend).catch(()=>{});
+function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;log.appendChild(d);d.scrollIntoView();return d}
+if(!key)add('افتح الرابط الكامل الذي وصلك من صاحب الموقع أول مرة، وسيُحفظ مفتاح الدخول في متصفحك.','ai');
+f.onsubmit=async e=>{e.preventDefault();const text=q.value.trim();if(!text)return;
+if(!key){add('لا يوجد مفتاح دخول محفوظ. افتح الرابط الكامل أولاً.','ai');return}
+if(!backend){add('جارٍ تجهيز الاتصال، حاول بعد ثوانٍ.','ai');return}
+add(text,'me');q.value='';b.disabled=true;const wait=add('…يفكّر','ai');
+try{const r=await fetch(backend+'/api/chat?k='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+const d=await r.json();wait.textContent=d.reply||d.error||'حدث خطأ';}
+catch(err){wait.textContent='تعذّر الاتصال بالخادم، حاول بعد قليل';}
+b.disabled=false;q.focus()};
+</script></body></html>
