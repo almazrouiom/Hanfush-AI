@@ -87,6 +87,8 @@ main{flex:1;overflow-y:auto;padding:8px 2px 18px;scroll-behavior:smooth}
 .row.me .bubble{background:linear-gradient(135deg,var(--user1),var(--user2));color:#fff;border:0;border-end-end-radius:7px}
 .row.ai .bubble{border-end-start-radius:7px}
 .bubble.error{border-color:rgba(248,113,113,.5);color:var(--danger)}
+.bubble pre{background:#0d1326;color:#dbe7ff;padding:12px;border-radius:12px;overflow-x:auto;direction:ltr;text-align:left;font-size:.88em;line-height:1.55;margin:8px 0}
+.bubble pre code{background:none;padding:0}
 .bubble code{background:rgba(127,140,180,.22);padding:1px 6px;border-radius:7px;font-size:.92em}
 .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px;padding:0 4px}
 .meta button{color:var(--muted);font-size:11.5px;padding:2px 4px;border-radius:7px}
@@ -173,7 +175,7 @@ textarea:focus{outline:none}
       </button>
     </form>
     <div class="hint">
-      <span class="model-switch" role="group" aria-label="اختيار النموذج"><button type="button" id="modelGroq">☁ Qwen 27B</button><button type="button" id="modelGpt">☁ GPT 120B</button><button type="button" id="modelLocal">محلي 1.7B</button></span><span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
+      <span class="model-switch" role="group" aria-label="اختيار النموذج"><button type="button" id="modelGroq">☁ Qwen 27B</button><button type="button" id="modelGpt">☁ GPT 120B</button><button type="button" id="modelLocal">محلي 1.7B</button></span><span class="model-switch"><button type="button" id="codingBtn">💻 برمجة</button></span><span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
       <span id="counter">0 / 2000</span>
     </div>
   </div>
@@ -222,14 +224,28 @@ function renderModel(){
 document.getElementById('modelGroq').onclick=()=>{modelChoice='groq';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
 document.getElementById('modelGpt').onclick=()=>{modelChoice='gptoss';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
 document.getElementById('modelLocal').onclick=()=>{modelChoice='local';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
-renderModel();
+let codingMode=localStorage.getItem('hanfushCoding')==='1';
+function renderCoding(){
+  const b=document.getElementById('codingBtn');
+  b.classList.toggle('active',codingMode);
+  b.setAttribute('aria-pressed',codingMode);
+  input.placeholder=codingMode?'اكتب سؤالك البرمجي أو الصق الكود هنا…':'اكتب سؤالك هنا…';
+}
+document.getElementById('codingBtn').onclick=()=>{
+  codingMode=!codingMode;
+  localStorage.setItem('hanfushCoding',codingMode?'1':'0');
+  if(codingMode){modelChoice='gptoss';localStorage.setItem('hanfushModel',modelChoice);renderModel();}
+  renderCoding();input.focus();
+};
+renderModel();renderCoding();
 $('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function format(s){
   return esc(s)
     .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
-    .replace(/`([^`]+)`/g,'<code>$1</code>');
+    .replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>')
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>');
 }
 function timeNow(){return new Date().toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'});}
 function scrollDown(){requestAnimationFrame(()=>{mainEl.scrollTop=mainEl.scrollHeight;});}
@@ -320,7 +336,7 @@ async function send(text,isRetry){
     await backendReady;
     const r=await fetch(backend+'/api/chat',{
       method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-      body:JSON.stringify({message:text,history:prior,stream:true,model:modelChoice})
+      body:JSON.stringify({message:text,history:prior,stream:true,model:modelChoice,mode:codingMode?'coding':'chat'})
     });
     const type=r.headers.get('content-type')||'';
     if(!r.ok||type.includes('application/json')){
