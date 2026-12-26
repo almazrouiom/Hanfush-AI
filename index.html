@@ -1,36 +1,367 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hanfush AI</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Hanfush AI — دردشة ذكاء اصطناعي</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:20px}.sub{color:#94a3b8;font-size:13px}
-#log{display:flex;flex-direction:column;gap:10px;margin:16px 0}
-.msg{padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.7}
-.me{background:#1d4ed8;align-self:flex-start}.ai{background:#1e293b;align-self:flex-end}
-form{display:flex;gap:8px;position:sticky;bottom:12px}
-input{flex:1;padding:12px;border-radius:12px;border:1px solid #334155;background:#020617;color:#e2e8f0;font-size:16px}
-button{padding:12px 18px;border:0;border-radius:12px;background:#22c55e;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5}
-</style></head><body><main>
-<h1>🤖 Hanfush AI</h1>
-<div class="sub">نموذج Qwen3 1.7B يعمل على خادم مجاني — الرد قد يستغرق ١٥–٦٠ ثانية.</div>
-<div id="log"></div>
-<form id="f"><input id="q" placeholder="اكتب سؤالك…" autocomplete="off"><button id="b">إرسال</button></form>
-</main><script>
-const log=document.getElementById('log'),f=document.getElementById('f'),q=document.getElementById('q'),b=document.getElementById('b');
+:root{
+  --bg:#0b1020; --bg2:#111936; --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.09);
+  --text:#eef2ff; --muted:#9aa7c7; --line:rgba(255,255,255,.1);
+  --accent:#22c55e; --accent2:#0ea5e9; --user1:#2563eb; --user2:#7c3aed;
+  --danger:#f87171; --shadow:0 18px 50px rgba(0,0,0,.35); --radius:20px;
+}
+html[data-theme="light"]{
+  --bg:#f4f6fb; --bg2:#e8eefc; --panel:rgba(255,255,255,.75); --panel2:#fff;
+  --text:#16203a; --muted:#5b6b8c; --line:rgba(22,32,58,.12); --shadow:0 18px 50px rgba(30,50,100,.14);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(124,58,237,.35),transparent 60%),
+    radial-gradient(800px 500px at 5% 0%,rgba(14,165,233,.28),transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg));
+  background-attachment:fixed;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.app{max-width:860px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:0 14px}
+header{
+  position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:14px 4px 12px;backdrop-filter:blur(14px);
+}
+.logo{
+  width:46px;height:46px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#ef4444 55%,#7c3aed);box-shadow:var(--shadow);
+}
+.logo svg{width:26px;height:26px}
+.title{flex:1;min-width:0}
+.title h1{font-size:20px;margin:0;line-height:1.2}
+.title p{margin:2px 0 0;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+  border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 10px;white-space:nowrap;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex:0 0 auto}
+.dot.on{background:var(--accent);box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+.dot.off{background:var(--danger)}
+.icon-btn{
+  width:40px;height:40px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+}
+.icon-btn:hover{color:var(--text);background:var(--panel2)}
+.icon-btn svg{width:19px;height:19px}
+main{flex:1;overflow-y:auto;padding:8px 2px 18px;scroll-behavior:smooth}
+.welcome{
+  margin:26px auto 10px;max-width:680px;text-align:center;padding:30px 22px;
+  border:1px solid var(--line);border-radius:28px;background:var(--panel);box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);
+}
+.welcome .logo{margin:0 auto 14px;width:58px;height:58px;border-radius:19px}
+.welcome h2{margin:0 0 8px;font-size:26px}
+.welcome p{margin:0 auto;color:var(--muted);line-height:1.9;max-width:520px}
+.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px;text-align:right}
+.suggestion{
+  padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);
+  line-height:1.7;font-size:14px;transition:transform .15s,border-color .15s;
+}
+.suggestion:hover{transform:translateY(-2px);border-color:rgba(14,165,233,.55)}
+.suggestion b{display:block;font-size:13px;color:var(--accent2);margin-bottom:2px}
+#log{display:flex;flex-direction:column;gap:14px;padding-top:8px}
+.row{display:flex;gap:9px;align-items:flex-end;animation:rise .25s ease both}
+.row.me{flex-direction:row-reverse}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.avatar{
+  width:32px;height:32px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#7c3aed);font-size:15px;font-weight:800;
+}
+.bubble-wrap{max-width:min(78%,640px);display:flex;flex-direction:column;gap:5px}
+.row.me .bubble-wrap{align-items:flex-end}
+.bubble{
+  padding:12px 15px;border-radius:20px;line-height:1.9;font-size:15.5px;white-space:pre-wrap;word-break:break-word;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);
+}
+.row.me .bubble{background:linear-gradient(135deg,var(--user1),var(--user2));color:#fff;border:0;border-end-end-radius:7px}
+.row.ai .bubble{border-end-start-radius:7px}
+.bubble.error{border-color:rgba(248,113,113,.5);color:var(--danger)}
+.bubble code{background:rgba(127,140,180,.22);padding:1px 6px;border-radius:7px;font-size:.92em}
+.meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px;padding:0 4px}
+.meta button{color:var(--muted);font-size:11.5px;padding:2px 4px;border-radius:7px}
+.meta button:hover{color:var(--text);background:var(--panel2)}
+.typing{display:inline-flex;gap:5px;align-items:center;padding:4px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+.cursor::after{content:"▍";color:var(--accent);animation:blink 1s infinite}
+.composer-wrap{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 32%)}
+.composer{
+  display:flex;align-items:flex-end;gap:9px;padding:9px;border-radius:24px;
+  border:1px solid var(--line);background:var(--panel2);box-shadow:var(--shadow);backdrop-filter:blur(16px);
+}
+textarea{
+  flex:1;resize:none;border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;
+  line-height:1.7;max-height:150px;padding:8px 8px 4px;min-height:44px;
+}
+textarea::placeholder{color:var(--muted)}
+textarea:focus{outline:none}
+.send{
+  width:46px;height:46px;flex:0 0 auto;border-radius:16px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--accent),#059669);transition:opacity .15s,transform .15s;
+}
+.send:hover:not(:disabled){transform:translateY(-1px)}
+.send:disabled{opacity:.35;cursor:default}
+.send.stop{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.send svg{width:21px;height:21px}
+.hint{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11.5px;padding:7px 8px 0}
+@media(max-width:620px){
+  .app{padding:0 10px}
+  .title p{display:none}
+  .pill .pill-text{display:none}
+  .suggestions{grid-template-columns:1fr}
+  .bubble-wrap{max-width:86%}
+  .welcome{margin-top:14px;padding:24px 16px}
+  .welcome h2{font-size:23px}
+  .hint .keys{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+    </div>
+    <div class="title">
+      <h1>Hanfush AI</h1>
+      <p>مساعدك العربي الذكي · Qwen3 1.7B على خادم مجاني</p>
+    </div>
+    <span class="pill" id="statusPill" role="status"><span class="dot" id="statusDot"></span><span class="pill-text" id="statusText">جارٍ الاتصال…</span></span>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر"></button>
+    <button class="icon-btn" id="clearBtn" type="button" aria-label="مسح المحادثة" title="مسح المحادثة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="welcome" id="welcome">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+      </div>
+      <h2>أهلاً بك في Hanfush AI</h2>
+      <p>اسألني بالعربية عن الكتابة، الأفكار، الشرح، أو مهام عملك اليومي. الرد يظهر تدريجياً، وقد يستغرق بعض الوقت لأن النموذج يعمل على خادم مجاني.</p>
+      <div class="suggestions">
+        <button class="suggestion" type="button" data-prompt="اكتب لي رسالة قصيرة ومهذبة لعميل تأخر طلبه، مع اعتذار وعرض خصم 10% على الطلب القادم."><b>كتابة رسالة</b>اعتذار لعميل تأخر طلبه</button>
+        <button class="suggestion" type="button" data-prompt="أعطني 5 أفكار محتوى قصيرة لإنستغرام عن استخدام الذكاء الاصطناعي للمبتدئين."><b>أفكار محتوى</b>5 أفكار لإنستغرام للمبتدئين</button>
+        <button class="suggestion" type="button" data-prompt="اشرح لي ببساطة وبمثال واحد: ما الفرق بين الذكاء الاصطناعي والتعلم الآلي؟"><b>شرح مبسط</b>الذكاء الاصطناعي والتعلم الآلي</button>
+        <button class="suggestion" type="button" data-prompt="ساعدني أرتب مهامي اليوم: عندي اجتماع، ورد على رسائل، وكتابة تقرير قصير. اقترح ترتيباً عملياً."><b>تنظيم يومي</b>ترتيب مهام العمل اليوم</button>
+      </div>
+    </section>
+    <div id="log" aria-live="polite"></div>
+  </main>
+
+  <div class="composer-wrap">
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" maxlength="2000" placeholder="اكتب سؤالك هنا…" aria-label="اكتب سؤالك" autocomplete="off"></textarea>
+      <button class="send" id="sendBtn" type="submit" aria-label="إرسال" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+      </button>
+    </form>
+    <div class="hint">
+      <span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
+      <span id="counter">0 / 2000</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const mainEl=$('main'),log=$('log'),welcome=$('welcome'),form=$('form'),input=$('input'),sendBtn=$('sendBtn');
+const statusDot=$('statusDot'),statusText=$('statusText'),counter=$('counter');
+const SEND_ICON=sendBtn.innerHTML;
+const STOP_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+
 let key=new URLSearchParams(location.search).get('k')||localStorage.getItem('hanfushKey')||'';
 if(key)localStorage.setItem('hanfushKey',key);
 let backend='';
-fetch('config.json?t='+Date.now()).then(r=>r.json()).then(c=>backend=c.backend).catch(()=>{});
-function add(t,c){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;log.appendChild(d);d.scrollIntoView();return d}
-if(!key)add('افتح الرابط الكامل الذي وصلك من صاحب الموقع أول مرة، وسيُحفظ مفتاح الدخول في متصفحك.','ai');
-f.onsubmit=async e=>{e.preventDefault();const text=q.value.trim();if(!text)return;
-if(!key){add('لا يوجد مفتاح دخول محفوظ. افتح الرابط الكامل أولاً.','ai');return}
-if(!backend){add('جارٍ تجهيز الاتصال، حاول بعد ثوانٍ.','ai');return}
-add(text,'me');q.value='';b.disabled=true;const wait=add('…يفكّر','ai');
-try{const r=await fetch(backend+'/api/chat?k='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
-const d=await r.json();wait.textContent=d.reply||d.error||'حدث خطأ';}
-catch(err){wait.textContent='تعذّر الاتصال بالخادم، حاول بعد قليل';}
-b.disabled=false;q.focus()};
-</script></body></html>
+const backendReady=(async()=>{
+  if(location.hostname.endsWith('github.io')){
+    try{const r=await fetch('config.json?t='+Date.now());backend=(await r.json()).backend||'';}catch(e){}
+  }
+  return backend;
+})();
+
+let history=[];
+try{history=JSON.parse(localStorage.getItem('hanfushChat')||'[]');if(!Array.isArray(history))history=[];}catch(e){history=[];}
+let busy=false,controller=null,lastUserText='';
+
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  localStorage.setItem('hanfushTheme',t);
+  $('themeBtn').innerHTML=t==='light'?MOON:SUN;
+  document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4f6fb':'#0b1020';
+}
+setTheme(localStorage.getItem('hanfushTheme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function format(s){
+  return esc(s)
+    .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+function timeNow(){return new Date().toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'});}
+function scrollDown(){requestAnimationFrame(()=>{mainEl.scrollTop=mainEl.scrollHeight;});}
+function save(){localStorage.setItem('hanfushChat',JSON.stringify(history.slice(-30)));}
+function syncWelcome(){welcome.style.display=history.length?'none':'block';}
+
+function addRow(role){
+  const row=document.createElement('div');row.className='row '+(role==='user'?'me':'ai');
+  if(role!=='user'){const a=document.createElement('div');a.className='avatar';a.textContent='H';row.appendChild(a);}
+  const wrap=document.createElement('div');wrap.className='bubble-wrap';
+  const bubble=document.createElement('div');bubble.className='bubble';
+  const meta=document.createElement('div');meta.className='meta';
+  wrap.append(bubble,meta);row.appendChild(wrap);log.appendChild(row);scrollDown();
+  return{bubble,meta,row};
+}
+function addMeta(meta,role,text,extra){
+  meta.innerHTML='';
+  const t=document.createElement('span');t.textContent=(role==='user'?'أنت':'Hanfush AI')+' · '+timeNow()+(extra?' · '+extra:'');
+  meta.appendChild(t);
+  if(role!=='user'&&text){
+    const c=document.createElement('button');c.type='button';c.textContent='نسخ';
+    c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent='تم النسخ ✓';}catch(e){c.textContent='تعذّر النسخ';}
+      setTimeout(()=>c.textContent='نسخ',1600);};
+    meta.appendChild(c);
+  }
+}
+function renderHistory(){
+  log.innerHTML='';
+  for(const m of history){
+    const{bubble,meta}=addRow(m.role);
+    bubble.innerHTML=format(m.content);
+    addMeta(meta,m.role,m.content);
+  }
+  syncWelcome();scrollDown();
+}
+renderHistory();
+
+function setStatus(state,text){
+  statusDot.className='dot'+(state==='on'?' on':state==='off'?' off':'');
+  statusText.textContent=text;
+}
+async function checkStatus(){
+  await backendReady;
+  if(!backend&&location.hostname.endsWith('github.io')){setStatus('off','تعذّر الاتصال');return;}
+  try{
+    const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(backend+'/health',{signal:ctl.signal});clearTimeout(timer);
+    if(!r.ok)throw new Error('bad');
+    setStatus('on','متصل');
+  }catch(e){setStatus('off','غير متصل');}
+}
+checkStatus();
+
+function autoGrow(){
+  input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px';
+  counter.textContent=input.value.length+' / 2000';
+  if(!busy)sendBtn.disabled=!input.value.trim();
+}
+input.addEventListener('input',autoGrow);
+input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}
+});
+document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;autoGrow();form.requestSubmit();});
+$('clearBtn').onclick=()=>{
+  if(busy)return;
+  history=[];save();renderHistory();input.focus();
+};
+
+async function send(text,isRetry){
+  if(busy||!text)return;
+  lastUserText=text;
+  if(!key){
+    const{bubble,meta}=addRow('assistant');bubble.classList.add('error');
+    bubble.textContent='افتح الرابط الكامل الذي وصلك من صاحب الموقع أول مرة، وسيُحفظ مفتاح الدخول في متصفحك.';
+    addMeta(meta,'assistant','');return;
+  }
+  const prior=history.slice(-6);
+  if(!isRetry){
+    history.push({role:'user',content:text});save();syncWelcome();
+    const u=addRow('user');u.bubble.innerHTML=format(text);addMeta(u.meta,'user',text);
+  }
+  busy=true;controller=new AbortController();
+  sendBtn.disabled=false;sendBtn.classList.add('stop');sendBtn.innerHTML=STOP_ICON;sendBtn.setAttribute('aria-label','إيقاف');
+  const{bubble,meta}=addRow('assistant');
+  bubble.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  const started=Date.now();
+  const timer=setInterval(()=>{
+    const s=Math.floor((Date.now()-started)/1000);
+    meta.textContent='يفكّر… '+s+' ثانية';
+  },500);
+  let reply='',stopped=false;
+  try{
+    await backendReady;
+    const r=await fetch(backend+'/api/chat?k='+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+      body:JSON.stringify({message:text,history:prior,stream:true})
+    });
+    const type=r.headers.get('content-type')||'';
+    if(!r.ok||type.includes('application/json')){
+      const d=await r.json().catch(()=>({}));
+      if(d.reply)reply=d.reply;
+      else throw new Error(d.error||'حدث خطأ، حاول بعد قليل');
+    }else{
+      const reader=r.body.getReader(),decoder=new TextDecoder();
+      bubble.classList.add('cursor');
+      while(true){
+        const{done,value}=await reader.read();
+        if(done)break;
+        reply+=decoder.decode(value,{stream:true});
+        bubble.innerHTML=format(reply);scrollDown();
+      }
+    }
+    reply=reply.trim();
+    if(!reply)throw new Error('لم يصل رد من النموذج، حاول مجدداً');
+    bubble.innerHTML=format(reply);
+    history.push({role:'assistant',content:reply});save();
+    addMeta(meta,'assistant',reply,Math.round((Date.now()-started)/1000)+' ثانية');
+    setStatus('on','متصل');
+  }catch(err){
+    stopped=err.name==='AbortError';
+    bubble.classList.add('error');
+    if(stopped&&reply.trim()){
+      bubble.classList.remove('error');bubble.innerHTML=format(reply.trim());
+      history.push({role:'assistant',content:reply.trim()});save();
+      addMeta(meta,'assistant',reply.trim(),'أُوقف');
+    }else{
+      bubble.textContent=stopped?'أوقفت الانتظار. يمكنك إرسال سؤال جديد بعد لحظات.':(err.message||'تعذّر الاتصال بالخادم، حاول بعد قليل');
+      meta.innerHTML='';
+      const retry=document.createElement('button');retry.type='button';retry.textContent='↻ إعادة المحاولة';
+      retry.onclick=()=>{bubble.closest('.row').remove();send(lastUserText,true);};
+      meta.appendChild(retry);
+      if(!stopped)setStatus('off','غير متصل');
+    }
+  }finally{
+    clearInterval(timer);bubble.classList.remove('cursor');
+    busy=false;controller=null;
+    sendBtn.classList.remove('stop');sendBtn.innerHTML=SEND_ICON;sendBtn.setAttribute('aria-label','إرسال');
+    autoGrow();scrollDown();
+    if(matchMedia('(pointer:fine)').matches)input.focus();
+  }
+}
+form.onsubmit=e=>{
+  e.preventDefault();
+  if(busy){if(controller)controller.abort();return;}
+  const text=input.value.trim();if(!text)return;
+  input.value='';autoGrow();send(text,false);
+};
+autoGrow();
+if(matchMedia('(pointer:fine)').matches)input.focus();
+</script>
+</body>
+</html>
