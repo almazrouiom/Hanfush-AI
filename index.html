@@ -13,6 +13,11 @@
 #modelLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sendBtn{flex:0 0 auto}
 @media (max-width:640px){.comp-row{gap:6px}.pill{padding:6px 8px;font-size:12.5px}#modelBtn{max-width:46vw}}
+
+#suggestChips{max-width:920px;margin:12px auto 2px;padding:0 4px}
+.chip-sugg{line-height:1.5;text-align:center}
+@media (max-width:640px){#suggestChips{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;scrollbar-width:none}
+#suggestChips::-webkit-scrollbar{display:none}.chip-sugg{flex:0 0 auto}}
 </style>
 </head>
 <body>
@@ -39,12 +44,7 @@
     <div id="scroll">
       <div id="thread" role="log" aria-live="polite" aria-label="الرسائل">
         <section id="welcome"><div id="wordmark">hanfush<b>code</b></div>
-<div class="chips">
-<button class="chip-sugg" data-q="اكتب دالة بايثون تحسب مجموع قائمة أرقام مع مثال تشغيل">اكتب كوداً</button>
-<button class="chip-sugg" data-q="اشرح لي الذكاء الاصطناعي ببساطة وكيف أستفيد منه في عملي">اشرح لي</button>
-<button class="chip-sugg" data-plan="1" data-q="خطط لبناء تطبيق قائمة مهام بسيط">خطّط لمشروع</button>
-<button class="chip-sugg" data-q="اكتب رسالة اعتذار احترافية لعميل تأخر طلبه مع خصم 10%">اكتب رسالة</button>
-</div></section>
+</section>
         <div id="log" style="display:contents"></div>
       </div>
     </div>
@@ -76,6 +76,12 @@
           <input type="file" id="fileInput" accept=".txt,.md,.py,.js,.ts,.html,.css,.json,.java,.c,.cpp,.php,.rb,.go,.rs,.sh" hidden>
         </div>
       </form>
+      <div class="chips" id="suggestChips" aria-label="مقترحات">
+<button class="chip-sugg" data-q="اكتب لي دالة بايثون تحسب مجموع قائمة أرقام، مع مثال على طريقة تشغيلها">اكتب لي دالة بايثون تحسب مجموع قائمة أرقام</button>
+<button class="chip-sugg" data-q="اشرح لي ما هو الذكاء الاصطناعي ببساطة، وكيف أستفيد منه في عملي اليومي؟">اشرح لي الذكاء الاصطناعي وكيف أستفيد منه في عملي</button>
+<button class="chip-sugg" data-plan="1" data-q="ضع لي خطة كاملة لبناء تطبيق قائمة مهام بسيط، من الفكرة حتى الإطلاق">ضع لي خطة كاملة لبناء تطبيق قائمة مهام</button>
+<button class="chip-sugg" data-q="اكتب لي رسالة اعتذار احترافية لعميل تأخر طلبه، مع عرض خصم 10% على طلبه القادم">اكتب لي رسالة اعتذار احترافية لعميل تأخر طلبه</button>
+</div>
       
     </div>
 
@@ -248,6 +254,7 @@ function bubble(role,text){
   log.appendChild(wrap);return b;
 }
 function renderThread(){
+  const _sc=document.getElementById('suggestChips');if(_sc)_sc.style.display=(active()&&active().msgs.length)?'none':'flex';
   log.innerHTML='';const msgs=active().msgs;
   welcome.style.display=msgs.length?'none':'block';
   msgs.forEach(m=>bubble(m.role==='user'?'user':'ai',m.content));
@@ -436,7 +443,7 @@ $('composer').addEventListener('submit',async e=>{
 async function send(text){
   const chat=active();
   const prior=chat.msgs.slice(-4).map(m=>({role:m.role,content:m.content.slice(0,400)}));
-  welcome.style.display='none';showChat();
+  welcome.style.display='none';const sc=document.getElementById('suggestChips');if(sc)sc.style.display='none';showChat();
   if(!queued||chat.msgs[chat.msgs.length-1]?.content!==text)bubble('user',text);
   chat.msgs.push({role:'user',content:text});chat.updated=Date.now();if(!chat.created)chat.created=Date.now();
   if(chat.msgs.length===1){chat.title=text.slice(0,42);renderChatList();renderTabs();}
