@@ -337,7 +337,7 @@ document.querySelectorAll('.sugg').forEach(el=>el.onclick=()=>{
 async function initApi(){
   if(location.hostname.endsWith('github.io')){
     try{const r=await fetch('config.json',{cache:'no-store'});
-      const cfg=await r.json();API_BASE=(cfg.apiBase||'').replace(/\/$/,'');}catch(e){}
+      const cfg=await r.json();API_BASE=(cfg.backend||cfg.apiBase||'').replace(/\/$/,'');}catch(e){}
   }
   checkHealth();
 }
