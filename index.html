@@ -126,6 +126,9 @@ textarea:focus{outline:none}
   .welcome h2{font-size:23px}
   .hint .keys{display:none}
 }
+.model-switch{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.model-switch button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.model-switch button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -136,7 +139,7 @@ textarea:focus{outline:none}
     </div>
     <div class="title">
       <h1>Hanfush AI</h1>
-      <p>مساعدك العربي الذكي · نموذج Qwen سحابي سريع</p>
+      <p id="modelSubtitle">مساعدك العربي الذكي · نموذج Qwen سحابي سريع</p>
     </div>
     <span class="pill" id="statusPill" role="status"><span class="dot" id="statusDot"></span><span class="pill-text" id="statusText">جارٍ الاتصال…</span></span>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر"></button>
@@ -170,7 +173,7 @@ textarea:focus{outline:none}
       </button>
     </form>
     <div class="hint">
-      <span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
+      <span class="model-switch" role="group" aria-label="اختيار النموذج"><button type="button" id="modelGroq">☁ سحابي 27B</button><button type="button" id="modelLocal">محلي 1.7B</button></span><span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
       <span id="counter">0 / 2000</span>
     </div>
   </div>
@@ -204,6 +207,19 @@ function setTheme(t){
   document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4f6fb':'#0b1020';
 }
 setTheme(localStorage.getItem('hanfushTheme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+let modelChoice=localStorage.getItem('hanfushModel')==='local'?'local':'groq';
+function renderModel(){
+  document.getElementById('modelGroq').classList.toggle('active',modelChoice==='groq');
+  document.getElementById('modelLocal').classList.toggle('active',modelChoice==='local');
+  document.getElementById('modelGroq').setAttribute('aria-pressed',modelChoice==='groq');
+  document.getElementById('modelLocal').setAttribute('aria-pressed',modelChoice==='local');
+  document.getElementById('modelSubtitle').textContent=modelChoice==='groq'
+    ?'مساعدك العربي الذكي · نموذج Qwen سحابي سريع'
+    :'مساعدك العربي الذكي · نموذج Qwen3 محلي على خادم Altare';
+}
+document.getElementById('modelGroq').onclick=()=>{modelChoice='groq';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
+document.getElementById('modelLocal').onclick=()=>{modelChoice='local';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
+renderModel();
 $('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -301,7 +317,7 @@ async function send(text,isRetry){
     await backendReady;
     const r=await fetch(backend+'/api/chat',{
       method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-      body:JSON.stringify({message:text,history:prior,stream:true})
+      body:JSON.stringify({message:text,history:prior,stream:true,model:modelChoice})
     });
     const type=r.headers.get('content-type')||'';
     if(!r.ok||type.includes('application/json')){
