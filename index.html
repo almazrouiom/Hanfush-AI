@@ -173,7 +173,7 @@ textarea:focus{outline:none}
       </button>
     </form>
     <div class="hint">
-      <span class="model-switch" role="group" aria-label="اختيار النموذج"><button type="button" id="modelGroq">☁ سحابي 27B</button><button type="button" id="modelLocal">محلي 1.7B</button></span><span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
+      <span class="model-switch" role="group" aria-label="اختيار النموذج"><button type="button" id="modelGroq">☁ Qwen 27B</button><button type="button" id="modelGpt">☁ GPT 120B</button><button type="button" id="modelLocal">محلي 1.7B</button></span><span class="keys">Enter للإرسال · Shift + Enter لسطر جديد</span>
       <span id="counter">0 / 2000</span>
     </div>
   </div>
@@ -207,17 +207,20 @@ function setTheme(t){
   document.querySelector('meta[name=theme-color]').content=t==='light'?'#f4f6fb':'#0b1020';
 }
 setTheme(localStorage.getItem('hanfushTheme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
-let modelChoice=localStorage.getItem('hanfushModel')==='local'?'local':'groq';
+let modelChoice=['groq','gptoss','local'].includes(localStorage.getItem('hanfushModel'))?localStorage.getItem('hanfushModel'):'groq';
 function renderModel(){
-  document.getElementById('modelGroq').classList.toggle('active',modelChoice==='groq');
-  document.getElementById('modelLocal').classList.toggle('active',modelChoice==='local');
-  document.getElementById('modelGroq').setAttribute('aria-pressed',modelChoice==='groq');
-  document.getElementById('modelLocal').setAttribute('aria-pressed',modelChoice==='local');
-  document.getElementById('modelSubtitle').textContent=modelChoice==='groq'
-    ?'مساعدك العربي الذكي · نموذج Qwen سحابي سريع'
+  for(const [id,val] of [['modelGroq','groq'],['modelGpt','gptoss'],['modelLocal','local']]){
+    const el=document.getElementById(id);
+    el.classList.toggle('active',modelChoice===val);
+    el.setAttribute('aria-pressed',modelChoice===val);
+  }
+  document.getElementById('modelSubtitle').textContent=
+    modelChoice==='groq'?'مساعدك العربي الذكي · نموذج Qwen سحابي سريع'
+    :modelChoice==='gptoss'?'مساعدك العربي الذكي · نموذج GPT-OSS سحابي للمنطق والبرمجة'
     :'مساعدك العربي الذكي · نموذج Qwen3 محلي على خادم Altare';
 }
 document.getElementById('modelGroq').onclick=()=>{modelChoice='groq';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
+document.getElementById('modelGpt').onclick=()=>{modelChoice='gptoss';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
 document.getElementById('modelLocal').onclick=()=>{modelChoice='local';localStorage.setItem('hanfushModel',modelChoice);renderModel();};
 renderModel();
 $('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
