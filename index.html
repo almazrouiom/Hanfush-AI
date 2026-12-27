@@ -873,6 +873,14 @@ buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.datase
   sweep(document.body);
 })();
 
+
+/* ---------- Scrollable model menu ---------- */
+(function(){const st=document.createElement('style');
+  st.textContent='#modelMenu{max-height:min(70dvh,520px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
+   '#modelMenu::-webkit-scrollbar{width:6px}#modelMenu::-webkit-scrollbar-thumb{background:var(--panel3);border-radius:3px}'+
+   '@media (max-width:860px){#modelMenu{max-height:62dvh}}';
+  document.head.appendChild(st);})();
+
 </script>
 <div id="toast" role="status" aria-live="polite"></div></body>
 </html>
