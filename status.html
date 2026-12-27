@@ -29,7 +29,7 @@ a{color:#a78bfa}button{background:#26243a;color:#f2f0ff;border:0;border-radius:9
 const NAMES={groq:'Groq — Qwen 27B وGPT-OSS 120B',vaaya:'Vaaya — 4 نماذج مجانية',
  kitani:'Kitani — 4 نماذج Qwen',local:'Altare — النموذج المحلي Qwen3 1.7B'};
 async function check(){
-  let backend='https://t-gcry5aue.go.altare.global',health=null;
+  let backend='https://t-cmad5sd9.go.altare.global',health=null;
   try{const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
     if(cfg.backend)backend=cfg.backend.replace(/\/$/,'');}catch(e){}
   try{health=await (await fetch(backend+'/health',{cache:'no-store'})).json();}catch(e){}
