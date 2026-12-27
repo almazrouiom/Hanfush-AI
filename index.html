@@ -285,21 +285,21 @@ function format(s){return esc(s)
 function bubble(role,text,meta){
   const wrap=document.createElement('div');wrap.className='msg '+role;
   if(role==='ai'){const who=document.createElement('div');who.className='who';
-    who.innerHTML='<span>'+(agent==='plan'?'plan':'build')+' · '+MODELS[modelChoice].name+(meta&&meta.provider?' · ردّ عبر '+meta.provider:'')+(meta&&meta.ttft?' · أول حرف '+meta.ttft+'s':'')+'</span><span class="dot"></span>';
+    who.innerHTML='<span>'+(agent==='plan'?'plan':'build')+' · '+MODELS[modelChoice].name+(meta&&meta.provider?' · '+(S.lang==='en'?'via ':'ردّ عبر ')+meta.provider:'')+(meta&&meta.ttft?' · '+(S.lang==='en'?'first token ':'أول حرف ')+meta.ttft+'s':'')+'</span><span class="dot"></span>';
     wrap.appendChild(who);}
   const b=document.createElement('div');b.className='bubble';
   if(role==='ai')b.innerHTML=format(text);else b.textContent=text;
   wrap.appendChild(b);
   if(role==='ai'&&text){const act=document.createElement('div');act.className='actions';
-    const copy=document.createElement('button');copy.textContent='⧉ نسخ';
+    const copy=document.createElement('button');copy.textContent=S.lang==='en'?'⧉ Copy':'⧉ نسخ';
     copy.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);
       copy.textContent='✓ تم النسخ';toast('تم نسخ الرد');setTimeout(()=>copy.textContent='⧉ نسخ',1500);};
     act.appendChild(copy);
-    const pin=document.createElement('button');pin.textContent='📌 تثبيت';
+    const pin=document.createElement('button');pin.textContent=S.lang==='en'?'📌 Pin':'📌 تثبيت';
     pin.onclick=()=>{const c=active();c.pinned=c.pinned||[];
       if(!c.pinned.includes(text))c.pinned.push(text);saveChats();renderPinned();toast('ثُبّتت الرسالة');};
     act.appendChild(pin);
-    const spk=document.createElement('button');spk.textContent='🔊 استمع';
+    const spk=document.createElement('button');spk.textContent=S.lang==='en'?'🔊 Listen':'🔊 استمع';
     spk.onclick=()=>{if(!('speechSynthesis' in window)){toast('المتصفح لا يدعم القراءة');return;}
       speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[#*`]/g,''));
       u.lang='ar-SA';speechSynthesis.speak(u);};
@@ -688,6 +688,48 @@ buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.datase
   pref.appendChild(card(row('تذكّر عني','تفضيلات دائمة تُرسل مع كل محادثة (مهنة، أسلوب، لهجة)',null),
     (()=>{const d=document.createElement('div');d.style.padding='0 0 14px';d.appendChild(ta);return d;})()));
 };
+
+
+/* ---------- English display fixes ---------- */
+(function(){
+  const style=document.createElement('style');
+  style.textContent=
+   'html[dir=ltr] .side-item,html[dir=ltr] .menu-item,html[dir=ltr] .set-nav button{text-align:left}'+
+   'html[dir=ltr] .msg.ai .who{justify-content:flex-start}'+
+   'html[dir=ltr] .msg.user{align-items:flex-end}'+
+   '.bubble{unicode-bidi:plaintext;text-align:start}'+
+   '#input{unicode-bidi:plaintext;text-align:start}'+
+   'html[dir=ltr] #backBtn{flex-direction:row}'+
+   'html[dir=ltr] .chips{justify-content:center}';
+  document.head.appendChild(style);
+  input.setAttribute('dir','auto');
+  const SUB_EN={'Groq · الأفضل للعربية':'Groq · Best Arabic',
+   'Groq · المنطق والبرمجة':'Groq · Logic & coding',
+   'Vaaya · مستندات وبرمجة · سياق 1M':'Vaaya · Docs & coding · 1M ctx',
+   'Vaaya · لغات كثيرة':'Vaaya · Multilingual',
+   'Vaaya · الأسرع رداً':'Vaaya · Fastest reply',
+   'Kitani · سياق 1M':'Kitani · 1M ctx','Kitani · بلا قيود':'Kitani · Uncensored',
+   'Altare · محلي دائماً':'Altare · Always local'};
+  const CHIPS_EN=['Write a Python function that sums a list of numbers',
+   'Explain AI and how I can use it in my work',
+   'Plan a complete to-do app for me',
+   'Write a professional apology email to a client'];
+  const CHIPS_AR=[...document.querySelectorAll('.chip-sugg')].map(c=>c.textContent);
+  const _apply=applySettings;
+  applySettings=function(){_apply();const en=S.lang==='en';
+    document.querySelectorAll('.chip-sugg').forEach((c,i)=>{
+      if(CHIPS_EN[i])c.textContent=en?CHIPS_EN[i]:CHIPS_AR[i];});
+    Object.values(MODELS).forEach(m=>{if(!m._subAr)m._subAr=m.sub;
+      m.sub=en?(SUB_EN[m._subAr]||m._subAr):m._subAr;});
+    const tb={tbSearch:['🔎 بحث في المحادثة','🔎 Search chat'],
+      tbCopy:['⧉ نسخ Markdown','⧉ Copy Markdown'],
+      tbExport:['⬇ تصدير الكل','⬇ Export all'],tbImport:['⬆ استيراد','⬆ Import']};
+    Object.entries(tb).forEach(([id,v])=>{const el=$(id);if(el)el.textContent=en?v[1]:v[0];});
+    const si=$('searchInput');if(si)si.placeholder=en?'Search…':'ابحث…';
+    buildMenus();renderThread();checkHealth();
+  };
+  applySettings();
+})();
 
 </script>
 <div id="toast" role="status" aria-live="polite"></div></body>
