@@ -897,6 +897,12 @@ buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.datase
    '@media (max-width:860px){#modelMenu{max-height:62dvh}}';
   document.head.appendChild(st);})();
 
+
+/* ---------- Always-visible session delete ---------- */
+(function(){const st=document.createElement('style');
+  st.textContent='.chat-item .del{display:block!important;flex:0 0 auto;padding:4px 8px}';
+  document.head.appendChild(st);})();
+
 </script>
 <div id="toast" role="status" aria-live="polite"></div></body>
 </html>
