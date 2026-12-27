@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HanfushCode API Key</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b0a12;color:#f2f0ff;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:28px;margin:0 0 6px}.sub{color:#a5a3c0;margin:0 0 24px}
+.card{background:#13121c;border:1px solid rgba(167,139,250,.22);border-radius:16px;padding:20px;margin-bottom:16px}
+button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:#26243a;color:#f2f0ff}
+code,pre{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:#050505;border:1px solid rgba(167,139,250,.22);border-radius:12px;padding:14px;overflow-x:auto;font-size:13px}
+.keybox{display:none;word-break:break-all;background:#1b1a28;border:1px dashed #7c3aed;border-radius:12px;padding:14px;margin-top:14px}
+.warn{color:#fbbf24;font-size:14px}.muted{color:#a5a3c0;font-size:14px}
+input{width:100%;box-sizing:border-box;background:#1b1a28;color:#f2f0ff;border:1px solid rgba(167,139,250,.3);border-radius:10px;padding:11px 14px;font:inherit;margin-bottom:12px}
+a{color:#a78bfa}
+</style></head><body><main>
+<h1>مفتاح HanfushCode API</h1>
+<p class="sub">أنشئ مفتاحاً واستخدمه في أي عميل Agent يدعم OpenAI API — مثل OpenCode أو Cursor أو أي تطبيق متوافق.</p>
+<div class="card">
+<h2>١) إنشاء مفتاح</h2>
+<input id="name" placeholder="اسم المفتاح (اختياري)">
+<button id="create">إنشاء مفتاح جديد</button>
+<div class="keybox" id="keybox">
+<div class="warn">انسخ المفتاح الآن — لن يظهر مرة أخرى.</div>
+<code id="key"></code><br><br>
+<button class="ghost" id="copy">نسخ المفتاح</button>
+<button class="ghost" id="revoke">إلغاء هذا المفتاح</button>
+</div>
+<p class="muted" id="status"></p>
+</div>
+<div class="card">
+<h2>٢) إعداد العميل</h2>
+<p>Base URL:</p><pre id="base">جارٍ التحميل…</pre>
+<p>النموذج الافتراضي: <code>hanfush-auto</code> — أو اختر: qwen-27b، gpt-oss-120b، deepseek-v4-flash، gemma-4-26b، gpt-oss-20b، qwen4-35b، local-qwen3-1.7b وغيرها من <code>/v1/models</code>.</p>
+<p>مثال:</p>
+<pre id="curl">curl BASE/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"hanfush-auto","messages":[{"role":"user","content":"مرحبا"}]}'</pre>
+<p class="muted">الحد: 200 طلب يومياً لكل مفتاح. الخدمة مجانية وتعتمد على حصص مجانية، فقد تتوقف مؤقتاً عند نفادها.</p>
+</div>
+<p><a href="./">العودة إلى HanfushCode</a></p>
+</main>
+<script>
+let backend='',myKey='';
+fetch('config.json?t='+Date.now()).then(r=>r.json()).then(c=>{
+  backend=(c.backend||c.apiBase||'').replace(/\/$/,'');
+  document.getElementById('base').textContent=backend+'/v1';
+  document.getElementById('curl').textContent=document.getElementById('curl').textContent.replace('BASE',backend);
+}).catch(()=>{document.getElementById('status').textContent='تعذر تحميل عنوان الخادم';});
+document.getElementById('create').onclick=async()=>{
+  const st=document.getElementById('status');st.textContent='جارٍ الإنشاء…';
+  try{
+    const r=await fetch(backend+'/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:document.getElementById('name').value||'key'})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.status);
+    myKey=d.key;document.getElementById('key').textContent=myKey;
+    document.getElementById('keybox').style.display='block';
+    st.textContent='تم إنشاء المفتاح. الحد اليومي: '+d.limit_per_day+' طلب.';
+  }catch(e){st.textContent='فشل الإنشاء: '+e.message;}
+};
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(myKey);
+document.getElementById('revoke').onclick=async()=>{
+  await fetch(backend+'/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'revoke',key:myKey})});
+  document.getElementById('keybox').style.display='none';
+  document.getElementById('status').textContent='أُلغي المفتاح.';
+};
+</script></body></html>
