@@ -160,13 +160,9 @@ $('sideBtn').onclick=()=>$('sidebar').classList.toggle('hidden');
 const MODELS={groq:{name:'Qwen 27B',sub:'Groq · الأفضل للعربية'},
  gptoss:{name:'GPT-OSS 120B',sub:'Groq · المنطق والبرمجة'},
  'vaaya-deepseek':{name:'DeepSeek V4.1 Flash',sub:'Vaaya · مستندات وبرمجة · سياق 1M'},
- 'vaaya-gptoss':{name:'GPT-OSS 120B',sub:'Vaaya · استدلال وأدوات'},
  'vaaya-gemma':{name:'Gemma 4 26B',sub:'Vaaya · لغات كثيرة'},
  'vaaya-gptoss20':{name:'GPT-OSS 20B',sub:'Vaaya · الأسرع رداً'},
  'kitani-qwen4':{name:'Qwen4 35B A3B',sub:'Kitani · سياق 1M'},
- 'kitani-qwen4-unc':{name:'Qwen4 35B Uncensored',sub:'Kitani · بلا رقابة'},
- 'kitani-qwen38-unc':{name:'Qwen 3.8 27B Uncensored',sub:'Kitani · بلا رقابة'},
- 'kitani-qwen4-abl':{name:'Qwen4 35B Abliterated',sub:'Kitani · بلا رقابة'},
  local:{name:'Qwen3 1.7B',sub:'Altare · محلي دائماً'}};
 let modelChoice=Object.keys(MODELS).includes(localStorage.getItem('hanfushModel'))
   ?localStorage.getItem('hanfushModel'):'gptoss';
