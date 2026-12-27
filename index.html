@@ -283,7 +283,7 @@ function renderChatList(){
   const list=$('chatList');list.innerHTML='';
   /* Empty "new session" stays hidden until its first message is sent */
   const shown=chats.filter(c=>c.msgs&&c.msgs.length&&(!searchQ||(c.title||'').includes(searchQ)));
-  if(!shown.length)list.innerHTML='<div class="empty-state">'+(searchQ?'لا نتائج مطابقة لبحثك':'لا جلسات بعد — ابدأ أول محادثة')+'</div>';
+  if(!shown.length)list.innerHTML='<div class="empty-state">'+(searchQ?(S.lang==='en'?'No results match your search':'لا نتائج مطابقة لبحثك'):(S.lang==='en'?'No sessions yet — start your first chat':'لا جلسات بعد — ابدأ أول محادثة'))+'</div>';
   shown.forEach(c=>{
     const div=document.createElement('div');
     div.className='chat-item'+(c.id===activeId?' active':'');
