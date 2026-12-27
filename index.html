@@ -532,6 +532,22 @@ async function send(text){
       new Notification('HanfushCode',{body:'اكتمل الرد'});
   }catch(err){
     b.classList.remove('cursor');
+    if(err.name!=='AbortError'&&!reply){
+      try{await new Promise(r=>setTimeout(r,3200));
+        const r2=await fetch(API_BASE+'/api/chat',{method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({message:text,history:prior,stream:false,model:modelChoice,
+            mode:agent==='plan'?'plan':'coding',prefs:localStorage.getItem('hanfushPrefs')||'',
+            preset:(window._preset||{}).sys||''})});
+        const d=await r2.json();
+        if(r2.ok&&d.reply){reply=d.reply;b.innerHTML=format(reply);
+          chat.msgs.push({role:'assistant',content:reply,meta:{provider:d.provider||''}});
+          chat.msgs=chat.msgs.slice(-60);saveChats();renderThread();showFollowUps(reply);
+          clearInterval(timer);busy=false;controller=null;
+          sendBtn.textContent='↑';sendBtn.classList.remove('stop');autoGrow();return;}
+        if(d.error)err=new Error(d.error);
+      }catch(_){err=new Error(S.lang==='en'?'Connection failed, try again.':'تعذّر الاتصال بالخادم، حاول مجدداً.');}
+    }
     if(err.name==='AbortError'){b.innerHTML=format(reply||'توقّف الرد.');
       if(reply){chat.msgs.push({role:'assistant',content:reply});saveChats();}}
     else{b.innerHTML='<span class="err">'+esc(err.message||'تعذّر الاتصال بالخادم.')+'</span> ';
