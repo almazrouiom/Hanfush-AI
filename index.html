@@ -105,7 +105,7 @@ top:auto!important;min-width:0;border-radius:18px;padding:8px;z-index:90}
           <button type="button" class="pill" id="modelBtn"><span id="modelLabel"></span>⌄</button>
           <button type="button" class="pill" id="agentBtn"><span id="agentLabel">Build</span>⌄</button>
           <button type="button" class="pill" id="attachBtn" title="إرفاق نص كود">＋</button>
-          <input type="file" id="fileInput" accept=".txt,.md,.py,.js,.ts,.html,.css,.json,.java,.c,.cpp,.php,.rb,.go,.rs,.sh" hidden>
+          <input type="file" multiple id="fileInput" accept=".txt,.md,.py,.js,.ts,.html,.css,.json,.java,.c,.cpp,.php,.rb,.go,.rs,.sh" hidden>
         </div>
       </form>
       <div class="chips" id="suggestChips" aria-label="مقترحات">
@@ -295,7 +295,16 @@ function bubble(role,text,meta){
     const copy=document.createElement('button');copy.textContent='⧉ نسخ';
     copy.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);
       copy.textContent='✓ تم النسخ';toast('تم نسخ الرد');setTimeout(()=>copy.textContent='⧉ نسخ',1500);};
-    act.appendChild(copy);wrap.appendChild(act);}
+    act.appendChild(copy);
+    const pin=document.createElement('button');pin.textContent='📌 تثبيت';
+    pin.onclick=()=>{const c=active();c.pinned=c.pinned||[];
+      if(!c.pinned.includes(text))c.pinned.push(text);saveChats();renderPinned();toast('ثُبّتت الرسالة');};
+    act.appendChild(pin);
+    const spk=document.createElement('button');spk.textContent='🔊 استمع';
+    spk.onclick=()=>{if(!('speechSynthesis' in window)){toast('المتصفح لا يدعم القراءة');return;}
+      speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[#*`]/g,''));
+      u.lang='ar-SA';speechSynthesis.speak(u);};
+    act.appendChild(spk);wrap.appendChild(act);}
   log.appendChild(wrap);return b;
 }
 function renderThread(){
@@ -509,7 +518,7 @@ async function send(text){
     const r=await fetch(API_BASE+'/api/chat',{method:'POST',
       headers:{'Content-Type':'application/json'},signal:controller.signal,
       body:JSON.stringify({message:text,history:prior,stream:true,model:modelChoice,
-        mode:agent==='plan'?'plan':'coding'})});
+        mode:agent==='plan'?'plan':'coding',prefs:localStorage.getItem('hanfushPrefs')||'',preset:(window._preset||{}).sys||''})});
     if(!r.ok){let msg='حدث خطأ، حاول مجدداً.';
       try{msg=(await r.json()).error||msg;}catch(_){}throw new Error(msg);}
     const provider=r.headers.get('X-Provider')||'';
@@ -521,7 +530,7 @@ async function send(text){
       scrollEl.scrollTop=scrollEl.scrollHeight;}
     b.classList.remove('cursor');b.innerHTML=format(reply||'لم يصل رد، حاول مجدداً.');
     chat.msgs.push({role:'assistant',content:reply,meta:{provider:provider,ttft:ttft}});
-    chat.msgs=chat.msgs.slice(-60);saveChats();renderThread();
+    chat.msgs=chat.msgs.slice(-60);saveChats();renderThread();showFollowUps(reply);
     if(S.notify&&document.hidden&&'Notification' in window&&Notification.permission==='granted')
       new Notification('HanfushCode',{body:'اكتمل الرد'});
   }catch(err){
@@ -570,6 +579,117 @@ document.addEventListener('click',e=>{
   const inp=document.getElementById('input');
   inp.addEventListener('focus',()=>setTimeout(()=>{const sc=document.getElementById('scroll');sc.scrollTop=sc.scrollHeight;},300));
 })();
+
+/* ---------- Phase 2: conversation experience ---------- */
+const PRESETS=[
+ {id:'',name:'عام',sys:''},
+ {id:'write',name:'✍️ كتابة',sys:'وضع الكتابة: اكتب نصاً جاهزاً للنشر بأسلوب عربي سليم، مع عنوان مقترح عند الحاجة.'},
+ {id:'sum',name:'📝 تلخيص',sys:'وضع التلخيص: لخّص في نقاط قصيرة مرتبة بالأهمية، واختم بخلاصة سطر واحد.'},
+ {id:'tr',name:'🌐 ترجمة',sys:'وضع الترجمة: ترجم النص المرسل إلى العربية إن كان أجنبياً أو إلى الإنجليزية إن كان عربياً، دون شرح إضافي إلا عند الغموض.'},
+ {id:'simple',name:'💡 شرح مبسط',sys:'وضع الشرح المبسط: اشرح كأن المخاطب مبتدئ تماماً، بمثال من الحياة اليومية وخطوات مرقمة.'}];
+window._preset=PRESETS[0];
+(function(){
+  const row=document.querySelector('.comp-row');
+  const presetBtn=document.createElement('button');presetBtn.type='button';presetBtn.className='pill';
+  presetBtn.textContent='الوضع: عام';presetBtn.title='أوضاع جاهزة';
+  presetBtn.onclick=()=>{const i=(PRESETS.indexOf(window._preset)+1)%PRESETS.length;
+    window._preset=PRESETS[i];presetBtn.textContent='الوضع: '+window._preset.name;};
+  row.insertBefore(presetBtn,$('modelBtn'));
+  const mic=document.createElement('button');mic.type='button';mic.className='pill';
+  mic.textContent='🎤';mic.title='إدخال صوتي';
+  mic.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast('المتصفح لا يدعم الإدخال الصوتي');return;}
+    const r=new SR();r.lang='ar-SA';mic.textContent='🔴';
+    r.onresult=e=>{input.value+=e.results[0][0].transcript;autoGrow();};
+    r.onend=()=>mic.textContent='🎤';r.onerror=()=>mic.textContent='🎤';r.start();};
+  row.insertBefore(mic,$('attachBtn'));
+  const count=document.createElement('span');count.id='charCount';
+  count.style.cssText='color:var(--muted);font-size:12px';count.textContent='0/2000';
+  row.appendChild(count);
+  input.addEventListener('input',()=>count.textContent=input.value.length+'/2000');
+  // multi-file + drag & drop
+  async function addFiles(files){for(const f of files){
+      if(f.size>200000){toast('ملف كبير: '+f.name);continue;}
+      const t=(await f.text()).slice(0,6000);
+      input.value+=(input.value?'\n':'')+'```'+f.name+'\n'+t+'\n```\n';}
+    autoGrow();input.focus();}
+  $('fileInput').onchange=()=>{addFiles([...$('fileInput').files]);$('fileInput').value='';};
+  const comp=$('composer');
+  comp.addEventListener('dragover',e=>{e.preventDefault();comp.style.borderColor='var(--accent)';});
+  comp.addEventListener('dragleave',()=>comp.style.borderColor='');
+  comp.addEventListener('drop',e=>{e.preventDefault();comp.style.borderColor='';
+    addFiles([...e.dataTransfer.files]);});
+  // thread toolbar: search in chat, copy MD, export/import, pinned
+  const bar=document.createElement('div');
+  bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;padding:0 22px;max-width:820px;margin:0 auto;width:100%';
+  bar.innerHTML='<button class="pill" id="tbSearch">🔎 بحث في المحادثة</button>'+
+    '<button class="pill" id="tbCopy">⧉ نسخ Markdown</button>'+
+    '<button class="pill" id="tbExport">⬇ تصدير الكل</button>'+
+    '<button class="pill" id="tbImport">⬆ استيراد</button>'+
+    '<input type="file" id="tbFile" accept=".json" hidden>';
+  $('thread').prepend(bar);
+  const pinned=document.createElement('div');pinned.id='pinnedBox';
+  pinned.style.cssText='max-width:820px;margin:0 auto;width:100%;padding:0 22px';
+  $('thread').insertBefore(pinned,bar.nextSibling);
+  window.renderPinned=function(){const c=active();const list=(c&&c.pinned)||[];
+    pinned.innerHTML=list.length?'<div class="card" style="padding:10px 16px;margin-bottom:8px"><b>📌 المثبتة</b>'+
+      list.map((t,i)=>'<div style="display:flex;gap:8px;align-items:start;margin-top:6px"><span style="flex:1;font-size:13.5px">'+
+      esc(t.slice(0,220))+'</span><button class="pill" data-unpin="'+i+'">✕</button></div>').join('')+'</div>':'';
+    pinned.querySelectorAll('[data-unpin]').forEach(b=>b.onclick=()=>{
+      c.pinned.splice(+b.dataset.unpin,1);saveChats();renderPinned();});};
+  const _rt=renderThread;renderThread=function(){_rt();renderPinned();};
+  $('tbSearch').onclick=()=>{const q=prompt('ابحث داخل هذه المحادثة:');if(!q)return;
+    const hits=[...log.querySelectorAll('.bubble')].filter(b=>b.textContent.includes(q));
+    if(!hits.length){toast('لا نتائج');return;}
+    hits.forEach(b=>b.style.outline='2px solid var(--accent)');
+    hits[0].scrollIntoView({behavior:'smooth',block:'center'});
+    toast('وُجدت '+hits.length+' نتيجة');
+    setTimeout(()=>hits.forEach(b=>b.style.outline=''),4000);};
+  $('tbCopy').onclick=()=>{const c=active();
+    const md='# '+(c.title||'محادثة')+'\n\n'+c.msgs.map(m=>
+      (m.role==='user'?'**أنت:** ':'**HanfushCode:** ')+m.content).join('\n\n');
+    navigator.clipboard&&navigator.clipboard.writeText(md);toast('نُسخت المحادثة Markdown');};
+  $('tbExport').onclick=()=>{const blob=new Blob([JSON.stringify(chats,null,1)],
+      {type:'application/json'});const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='hanfushcode-chats.json';a.click();
+    URL.revokeObjectURL(a.href);toast('صُدّرت كل المحادثات');};
+  $('tbImport').onclick=()=>$('tbFile').click();
+  $('tbFile').onchange=async()=>{const f=$('tbFile').files[0];if(!f)return;
+    try{const data=JSON.parse(await f.text());
+      if(!Array.isArray(data))throw 0;
+      chats=data;activeId=chats[0].id;saveChats();
+      renderChatList();renderTabs();renderThread();toast('استُوردت المحادثات');}
+    catch(e){toast('ملف غير صالح');}$('tbFile').value='';};
+  // rename chat on double click (delegated)
+  $('chatList').addEventListener('dblclick',e=>{const item=e.target.closest('.chat-item');
+    if(!item)return;const c=active();const t=prompt('عنوان المحادثة:',c.title||'');
+    if(t&&t.trim()){c.title=t.trim().slice(0,60);saveChats();renderChatList();renderTabs();}});
+  renderPinned();
+})();
+function showFollowUps(reply){
+  const old=document.getElementById('followUps');if(old)old.remove();
+  const box=document.createElement('div');box.id='followUps';box.className='chips';
+  box.style.cssText='justify-content:flex-start;margin-top:4px';
+  ['اشرح أكثر بمثال عملي','لخّص هذا في نقاط قصيرة','ما الخطوة التالية؟'].forEach(q=>{
+    const b=document.createElement('button');b.className='chip-sugg';b.textContent=q;
+    b.onclick=()=>{input.value=q;autoGrow();$('composer').requestSubmit();};
+    box.appendChild(b);});
+  log.appendChild(box);scrollEl.scrollTop=scrollEl.scrollHeight;
+}
+/* prefs memory + export in settings (added on open) */
+const _bs=buildSettings;
+buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.dataset.p2)return;
+  pref.dataset.p2='1';
+  const ta=document.createElement('textarea');
+  ta.style.cssText='width:100%;min-height:70px;background:var(--panel3);color:var(--text);'+
+    'border:1px solid var(--line);border-radius:9px;padding:9px 12px;font:inherit';
+  ta.placeholder='مثال: أعمل في التسويق، أفضّل ردوداً قصيرة باللهجة الخليجية…';
+  ta.value=localStorage.getItem('hanfushPrefs')||'';
+  ta.onchange=()=>{localStorage.setItem('hanfushPrefs',ta.value.trim());toast('حُفظت تفضيلاتك');};
+  pref.appendChild(card(row('تذكّر عني','تفضيلات دائمة تُرسل مع كل محادثة (مهنة، أسلوب، لهجة)',null),
+    (()=>{const d=document.createElement('div');d.style.padding='0 0 14px';d.appendChild(ta);return d;})()));
+};
+
 </script>
 <div id="toast" role="status" aria-live="polite"></div></body>
 </html>
