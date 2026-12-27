@@ -93,6 +93,9 @@ body{background:var(--bg)}
 .set-panel h3{font-size:19px;margin-bottom:16px}
 select,.btn{border-radius:10px}
 header{border-bottom:1px solid var(--line);background:var(--bg)}
+/* Composer controls follow language direction */
+#presetBtn{order:1}#modelBtn{order:2}#agentBtn{order:3}#micBtn{order:4}#attachBtn{order:5}
+#charCount{order:6}.comp-row>span{order:7}#sendBtn{order:8}
 </style>
 </head>
 <body>
@@ -194,6 +197,7 @@ function applySettings(){
   input.dir=S.lang==='ar'?'rtl':'ltr';
   input.style.textAlign=S.lang==='ar'?'right':'left';
   $('composer').dir=S.lang==='ar'?'rtl':'ltr';
+  document.querySelector('.comp-row').dir=S.lang==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.dataset.i18n;if(I18N[S.lang][k])el.textContent=I18N[S.lang][k];});
   $('agentBtn').style.display=S.showAgent?'':'none';
@@ -657,12 +661,12 @@ const PRESETS=[
 window._preset=PRESETS[0];
 (function(){
   const row=document.querySelector('.comp-row');
-  const presetBtn=document.createElement('button');presetBtn.type='button';presetBtn.className='pill';
+  const presetBtn=document.createElement('button');presetBtn.type='button';presetBtn.className='pill';presetBtn.id='presetBtn';
   presetBtn.textContent='الوضع: عام';presetBtn.title='أوضاع جاهزة';
   presetBtn.onclick=()=>{const i=(PRESETS.indexOf(window._preset)+1)%PRESETS.length;
     window._preset=PRESETS[i];presetBtn.textContent='الوضع: '+window._preset.name;};
   row.insertBefore(presetBtn,$('modelBtn'));
-  const mic=document.createElement('button');mic.type='button';mic.className='pill';
+  const mic=document.createElement('button');mic.type='button';mic.className='pill';mic.id='micBtn';
   mic.textContent='🎤';mic.title='إدخال صوتي';
   mic.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){toast('المتصفح لا يدعم الإدخال الصوتي');return;}
