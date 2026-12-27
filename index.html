@@ -176,11 +176,16 @@ function renderAgent(){
   $('agentLabel').textContent=agent==='build'?'Build':'Plan';
   input.placeholder=agent==='plan'?I18N[S.lang].askPlan:I18N[S.lang].ask;
 }
+function providerOf(id){return id==='local'?'local':id.startsWith('vaaya')?'vaaya':id.startsWith('kitani')?'kitani':'groq';}
+function providerDot(id){const pr=providerOf(id);const st=(health.providers||{})[pr];
+  const hasKey=pr==='local'||health[pr];
+  const color=!hasKey?'#f87171':(st&&!st.ok)?'#f59e0b':'#34d399';
+  return '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+color+';margin-inline-end:6px"></i>';}
 function buildMenus(){
   const mm=$('modelMenu');mm.innerHTML='';
   Object.entries(MODELS).forEach(([id,m])=>{
     const b=document.createElement('button');b.className='menu-item'+(id===modelChoice?' active':'');
-    b.innerHTML='<span><b>'+m.name+'</b><small>'+m.sub+'</small></span><span class="check">✓</span>';
+    b.innerHTML='<span><b>'+providerDot(id)+m.name+'</b><small>'+m.sub+'</small></span><span class="check">✓</span>';
     b.onclick=()=>{modelChoice=id;localStorage.setItem('hanfushModel',id);
       renderModel();buildMenus();mm.classList.remove('open');};
     mm.appendChild(b);});
@@ -278,10 +283,10 @@ function format(s){return esc(s)
   .replace(/^[-•] (.+)$/gm,'<li>$1</li>')
   .replace(/((?:<li>.*<\/li>\n?)+)/g,'<ul>$1</ul>')
   .split(/\n{2,}/).map(p=>/^<(h3|ul|div)/.test(p.trim())?p:'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');}
-function bubble(role,text){
+function bubble(role,text,meta){
   const wrap=document.createElement('div');wrap.className='msg '+role;
   if(role==='ai'){const who=document.createElement('div');who.className='who';
-    who.innerHTML='<span>'+(agent==='plan'?'plan':'build')+' · '+MODELS[modelChoice].name+'</span><span class="dot"></span>';
+    who.innerHTML='<span>'+(agent==='plan'?'plan':'build')+' · '+MODELS[modelChoice].name+(meta&&meta.provider?' · ردّ عبر '+meta.provider:'')+(meta&&meta.ttft?' · أول حرف '+meta.ttft+'s':'')+'</span><span class="dot"></span>';
     wrap.appendChild(who);}
   const b=document.createElement('div');b.className='bubble';
   if(role==='ai')b.innerHTML=format(text);else b.textContent=text;
@@ -297,7 +302,7 @@ function renderThread(){
   const _sc=document.getElementById('suggestChips');if(_sc)_sc.style.display=(active()&&active().msgs.length)?'none':'flex';
   log.innerHTML='';const msgs=active().msgs;
   welcome.style.display=msgs.length?'none':'block';
-  msgs.forEach(m=>bubble(m.role==='user'?'user':'ai',m.content));
+  msgs.forEach(m=>bubble(m.role==='user'?'user':'ai',m.content,m.meta));
   scrollEl.scrollTop=scrollEl.scrollHeight;
 }
 
@@ -452,11 +457,15 @@ async function initApi(){
 async function checkHealth(){
   const st=$('status'),tx=$('statusText');
   try{const r=await fetch(API_BASE+'/health',{cache:'no-store'});health=await r.json();
-    if(health.ok){st.className='ok';tx.textContent=S.lang==='ar'?'متصل':'Connected';return;}
+    buildMenus();if(health.ok){st.className='ok';tx.textContent=S.lang==='ar'?'متصل':'Connected';return;}
     throw new Error();
   }catch(e){health={};st.className='bad';tx.textContent=S.lang==='ar'?'غير متصل':'Offline';}
 }
 initApi();
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('status').style.cursor='pointer';$('status').title='حالة المزوّدين';
+$('status').onclick=()=>window.open('status.html','_blank');
 
 /* ---------- Send ---------- */
 let busy=false,controller=null,queued=null;
@@ -503,13 +512,15 @@ async function send(text){
         mode:agent==='plan'?'plan':'coding'})});
     if(!r.ok){let msg='حدث خطأ، حاول مجدداً.';
       try{msg=(await r.json()).error||msg;}catch(_){}throw new Error(msg);}
-    const reader=r.body.getReader(),decoder=new TextDecoder();
+    const provider=r.headers.get('X-Provider')||'';
+    const reader=r.body.getReader(),decoder=new TextDecoder();let ttft=null;
     while(true){const{done,value}=await reader.read();if(done)break;
+      if(ttft===null)ttft=((Date.now()-t0)/1000).toFixed(1);
       reply+=decoder.decode(value,{stream:true});
       b.innerHTML=format(reply);b.classList.add('cursor');
       scrollEl.scrollTop=scrollEl.scrollHeight;}
     b.classList.remove('cursor');b.innerHTML=format(reply||'لم يصل رد، حاول مجدداً.');
-    chat.msgs.push({role:'assistant',content:reply});
+    chat.msgs.push({role:'assistant',content:reply,meta:{provider:provider,ttft:ttft}});
     chat.msgs=chat.msgs.slice(-60);saveChats();renderThread();
     if(S.notify&&document.hidden&&'Notification' in window&&Notification.permission==='granted')
       new Notification('HanfushCode',{body:'اكتمل الرد'});
@@ -519,7 +530,11 @@ async function send(text){
       if(reply){chat.msgs.push({role:'assistant',content:reply});saveChats();}}
     else{b.innerHTML='<span class="err">'+esc(err.message||'تعذّر الاتصال بالخادم.')+'</span> ';
       const retry=document.createElement('button');retry.textContent='↻ إعادة المحاولة';
-      retry.className='pill';retry.onclick=()=>send(text);b.appendChild(retry);}
+      retry.className='pill';retry.onclick=()=>send(text);b.appendChild(retry);
+      const ids=Object.keys(MODELS);const next=ids[(ids.indexOf(modelChoice)+1)%ids.length];
+      const alt=document.createElement('button');alt.textContent='جرّب '+MODELS[next].name;
+      alt.className='pill';alt.onclick=()=>{modelChoice=next;localStorage.setItem('hanfushModel',next);
+        renderModel();buildMenus();send(text);};b.appendChild(alt);}
   }finally{clearInterval(timer);busy=false;controller=null;
     sendBtn.textContent='↑';sendBtn.classList.remove('stop');autoGrow();}
 }

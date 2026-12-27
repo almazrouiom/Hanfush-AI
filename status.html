@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HanfushCode — حالة المزوّدين</title>
+<style>
+body{margin:0;background:#0b0a12;color:#f2f0ff;font-family:system-ui,"Noto Sans Arabic",Tahoma,sans-serif;padding:28px 18px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#a5a3c0;margin:0 0 22px;font-size:14px}
+.card{background:#13121c;border:1px solid rgba(167,139,250,.16);border-radius:14px;padding:6px 18px}
+.row{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid rgba(167,139,250,.12)}
+.row:last-child{border-bottom:0}.row b{flex:1;font-size:15px}.row small{color:#a5a3c0}
+.dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:0 0 10px}
+.ok{background:#34d399}.bad{background:#f87171}
+a{color:#a78bfa}button{background:#26243a;color:#f2f0ff;border:0;border-radius:9px;padding:8px 16px;cursor:pointer;font:inherit}
+.foot{margin-top:18px;display:flex;gap:12px;align-items:center;color:#a5a3c0;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>حالة HanfushCode</h1>
+<p class="sub">حالة الخادم ومزوّدي النماذج، تُحدّث عند فتح الصفحة وكل دقيقة.</p>
+<div class="card" id="rows"><div class="row"><b>جارٍ الفحص…</b></div></div>
+<div class="foot"><button onclick="check()">تحديث الآن</button><span id="at"></span>
+<span style="margin-inline-start:auto"><a href="./">العودة إلى HanfushCode</a></span></div>
+</div>
+<script>
+const NAMES={groq:'Groq — Qwen 27B وGPT-OSS 120B',vaaya:'Vaaya — 4 نماذج مجانية',
+ kitani:'Kitani — 4 نماذج Qwen',local:'Altare — النموذج المحلي Qwen3 1.7B'};
+async function check(){
+  let backend='https://t-gcry5aue.go.altare.global',health=null;
+  try{const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
+    if(cfg.backend)backend=cfg.backend.replace(/\/$/,'');}catch(e){}
+  try{health=await (await fetch(backend+'/health',{cache:'no-store'})).json();}catch(e){}
+  const rows=document.getElementById('rows');
+  if(!health||!health.ok){
+    rows.innerHTML='<div class="row"><span class="dot bad"></span><b>الخادم غير متصل</b><small>حاول بعد قليل</small></div>';
+  }else{
+    const st=health.providers||{};
+    rows.innerHTML=Object.keys(NAMES).map(k=>{
+      const hasKey=k==='local'||health[k];
+      const last=st[k];
+      const cls=!hasKey?'bad':(last&&!last.ok)?'':'ok';
+      const note=!hasKey?'لا مفتاح':last?('آخر رد ناجح '+new Date(last.at*1000).toLocaleTimeString('ar')):'جاهز';
+      return '<div class="row"><span class="dot '+cls+'"></span><b>'+NAMES[k]+'</b><small>'+note+'</small></div>';
+    }).join('');
+  }
+  document.getElementById('at').textContent='آخر فحص '+new Date().toLocaleTimeString('ar');
+}
+check();setInterval(check,60000);
+</script>
+</body>
+</html>
