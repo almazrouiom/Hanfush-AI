@@ -231,7 +231,8 @@ function saveChats(){try{localStorage.setItem('hanfushChats',JSON.stringify(chat
 let searchQ='';
 function renderChatList(){
   const list=$('chatList');list.innerHTML='';
-  const shown=chats.filter(c=>!searchQ||(c.title||'').includes(searchQ));
+  /* Empty "new session" stays hidden until its first message is sent */
+  const shown=chats.filter(c=>c.msgs&&c.msgs.length&&(!searchQ||(c.title||'').includes(searchQ)));
   if(!shown.length)list.innerHTML='<div class="empty-state">'+(searchQ?'لا نتائج مطابقة لبحثك':'لا جلسات بعد — ابدأ أول محادثة')+'</div>';
   shown.forEach(c=>{
     const div=document.createElement('div');
@@ -249,13 +250,16 @@ function renderChatList(){
 }
 function renderTabs(){
   const t=$('tabs');t.innerHTML='';
-  chats.slice(0,8).forEach(c=>{
+  chats.filter(c=>c.msgs&&c.msgs.length).slice(0,8).forEach(c=>{
     const d=document.createElement('div');d.className='tab'+(c.id===activeId?' active':'');
     d.textContent=(S.lang==='en'&&(c.title==='جلسة جديدة'||!c.title))?'New session':(S.lang==='en'&&c.title==='جلسة سابقة')?'Previous session':(c.title||'جلسة جديدة');
     d.onclick=()=>{activeId=c.id;saveChats();renderChatList();renderTabs();renderThread();showChat();};
     t.appendChild(d);});
 }
 function newSession(){
+  const empty=chats.find(c=>!c.msgs||!c.msgs.length);
+  if(empty){activeId=empty.id;saveChats();renderChatList();renderTabs();renderThread();showChat();
+    if(innerWidth<=860)$('sidebar').classList.add('hidden');input.focus();return;}
   const c={id:Date.now()+'',title:'جلسة جديدة',msgs:[],created:Date.now(),updated:Date.now()};
   chats.unshift(c);activeId=c.id;saveChats();renderChatList();renderTabs();renderThread();showChat();
   if(innerWidth<=860)$('sidebar').classList.add('hidden');input.focus();}
