@@ -239,7 +239,7 @@ function renderChatList(){
     const span=document.createElement('span');span.textContent=c.title||'جلسة جديدة';
     const del=document.createElement('button');del.className='del';del.textContent='✕';
     del.onclick=e=>{e.stopPropagation();
-      if(!S.autoAccept&&!confirm('حذف هذه الجلسة؟'))return;
+      if(!S.autoAccept&&!confirm(S.lang==='en'?'Delete this session?':'حذف هذه الجلسة؟'))return;
       chats=chats.filter(x=>x.id!==c.id);
       if(!chats.length)chats=[{id:Date.now()+'',title:'جلسة جديدة',msgs:[]}];
       if(activeId===c.id)activeId=chats[0].id;
@@ -293,7 +293,7 @@ function bubble(role,text,meta){
   if(role==='ai'&&text){const act=document.createElement('div');act.className='actions';
     const copy=document.createElement('button');copy.textContent=S.lang==='en'?'⧉ Copy':'⧉ نسخ';
     copy.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(text);
-      copy.textContent='✓ تم النسخ';toast('تم نسخ الرد');setTimeout(()=>copy.textContent='⧉ نسخ',1500);};
+      copy.textContent='✓ تم النسخ';toast(S.lang==='en'?'Reply copied':'تم نسخ الرد');setTimeout(()=>copy.textContent='⧉ نسخ',1500);};
     act.appendChild(copy);
     const pin=document.createElement('button');pin.textContent=S.lang==='en'?'📌 Pin':'📌 تثبيت';
     pin.onclick=()=>{const c=active();c.pinned=c.pinned||[];
@@ -562,7 +562,7 @@ function relTime(ts){if(!ts)return'';const s=(Date.now()-ts)/1000;
 document.addEventListener('click',e=>{
   const b=e.target.closest('.code-copy');if(!b)return;
   const code=b.closest('.code-wrap').querySelector('code').textContent;
-  if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>{b.textContent='تم النسخ ✓';toast('تم نسخ الكود');});
+  if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>{b.textContent=(S.lang==='en'?'Copied ✓':'تم النسخ ✓');toast(S.lang==='en'?'Code copied':'تم نسخ الكود');});
 });
 
 /* Mobile drawer + keyboard */
@@ -637,7 +637,7 @@ window._preset=PRESETS[0];
     pinned.querySelectorAll('[data-unpin]').forEach(b=>b.onclick=()=>{
       c.pinned.splice(+b.dataset.unpin,1);saveChats();renderPinned();});};
   const _rt=renderThread;renderThread=function(){_rt();renderPinned();};
-  $('tbSearch').onclick=()=>{const q=prompt('ابحث داخل هذه المحادثة:');if(!q)return;
+  $('tbSearch').onclick=()=>{const q=prompt(S.lang==='en'?'Search inside this chat:':'ابحث داخل هذه المحادثة:');if(!q)return;
     const hits=[...log.querySelectorAll('.bubble')].filter(b=>b.textContent.includes(q));
     if(!hits.length){toast('لا نتائج');return;}
     hits.forEach(b=>b.style.outline='2px solid var(--accent)');
@@ -661,7 +661,7 @@ window._preset=PRESETS[0];
     catch(e){toast('ملف غير صالح');}$('tbFile').value='';};
   // rename chat on double click (delegated)
   $('chatList').addEventListener('dblclick',e=>{const item=e.target.closest('.chat-item');
-    if(!item)return;const c=active();const t=prompt('عنوان المحادثة:',c.title||'');
+    if(!item)return;const c=active();const t=prompt(S.lang==='en'?'Chat title:':'عنوان المحادثة:',c.title||'');
     if(t&&t.trim()){c.title=t.trim().slice(0,60);saveChats();renderChatList();renderTabs();}});
   renderPinned();
 })();
@@ -812,6 +812,67 @@ buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.datase
   const _ap2=applySettings;
   applySettings=function(){_ap2();translate($('settings'));};
   buildMenus();
+})();
+
+
+/* ---------- Full English UI sweep ---------- */
+(function(){
+  const EN={'متصل':'Connected','غير متصل':'Disconnected','جارٍ الاتصال…':'Connecting…',
+  'الوضع: عام':'Mode: General','عام':'General','✍️ كتابة':'✍️ Writing','📝 تلخيص':'📝 Summarize',
+  '🌐 ترجمة':'🌐 Translate','💡 شرح مبسط':'💡 Explain simply',
+  'اشرح أكثر بمثال عملي':'Explain more with an example','لخّص هذا في نقاط قصيرة':'Summarize in short points',
+  'ما الخطوة التالية؟':'What is the next step?','📌 المثبتة':'📌 Pinned',
+  'لا جلسات بعد — ابدأ أول محادثة':'No sessions yet — start your first chat',
+  'لا نتائج مطابقة لبحثك':'No results match your search','لا نتائج':'No results',
+  'جلسة جديدة':'New session','جلسة سابقة':'Previous session',
+  '↻ إعادة المحاولة':'↻ Retry','نسخ الكود':'Copy code','✓ تم النسخ':'✓ Copied',
+  'تم حفظ الإعدادات':'Settings saved','ثُبّتت الرسالة':'Message pinned',
+  'المتصفح لا يدعم القراءة':'Browser does not support reading aloud',
+  'المتصفح لا يدعم الإدخال الصوتي':'Browser does not support voice input',
+  'نُسخت المحادثة Markdown':'Chat copied as Markdown','صُدّرت كل المحادثات':'All chats exported',
+  'استُوردت المحادثات':'Chats imported','ملف غير صالح':'Invalid file',
+  'حُفظت تفضيلاتك':'Preferences saved','لم يصل رد، حاول مجدداً.':'No reply received, try again.',
+  'نفس النطاق':'Same origin','ابحث…':'Search…','مقترحات':'Suggestions',
+  'مثال: أعمل في التسويق، أفضّل ردوداً قصيرة باللهجة الخليجية…':'e.g. I work in marketing, I prefer short replies…',
+  'أوضاع جاهزة':'Preset modes','إدخال صوتي':'Voice input','إرفاق نص كود':'Attach text/code',
+  'إرسال':'Send','القائمة':'Menu','الجلسات':'Sessions','الرسائل':'Messages'};
+  const PATTERNS=[
+    [/^الوضع: (.+)$/,(m)=>'Mode: '+({'عام':'General','✍️ كتابة':'✍️ Writing','📝 تلخيص':'📝 Summarize','🌐 ترجمة':'🌐 Translate','💡 شرح مبسط':'💡 Explain simply'}[m[1]]||m[1])],
+    [/^يفكّر… (\d+)s$/,(m)=>'Thinking… '+m[1]+'s'],
+    [/^جرّب (.+)$/,(m)=>'Try '+m[1]],
+    [/^وُجدت (\d+) نتيجة$/,(m)=>'Found '+m[1]+' results'],
+    [/^ملف كبير: (.+)$/,(m)=>'File too large: '+m[1]],
+    [/^الآن$/,'now'],[/^قبل دقيقة$/,'1m ago'],[/^قبل (\d+) د$/,(m)=>m[1]+'m ago'],
+    [/^قبل ساعة$/,'1h ago'],[/^قبل (\d+) س$/,(m)=>m[1]+'h ago'],
+    [/^أمس$/,'yesterday'],[/^قبل (\d+) يوم$/,(m)=>m[1]+'d ago']];
+  function trText(t){
+    const s=t.trim();if(!s)return t;
+    if(EN[s])return t.replace(s,EN[s]);
+    for(const [re,fn] of PATTERNS){const m=s.match(re);
+      if(m)return t.replace(s,typeof fn==='function'?fn(m):fn);}
+    return t;
+  }
+  function sweep(root){
+    if(S.lang!=='en'||!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(n=>{
+      const el=n.parentElement;if(!el)return;
+      if(el.closest('#log .bubble')||el.closest('#chatList')||el.closest('#pinnedBox')||
+         el.closest('#tabs')||el.closest('textarea'))return;
+      const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+    root.querySelectorAll('[placeholder]').forEach(el=>{
+      if(EN[el.placeholder])el.placeholder=EN[el.placeholder];});
+    root.querySelectorAll('[title]').forEach(el=>{
+      if(EN[el.title])el.title=EN[el.title];});
+  }
+  let queued=false;
+  const obs=new MutationObserver(()=>{if(queued||S.lang!=='en')return;queued=true;
+    requestAnimationFrame(()=>{queued=false;sweep(document.body);});});
+  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  const _ap3=applySettings;
+  applySettings=function(){_ap3();sweep(document.body);};
+  sweep(document.body);
 })();
 
 </script>
