@@ -245,7 +245,7 @@ function renderChatList(){
       if(activeId===c.id)activeId=chats[0].id;
       saveChats();renderChatList();renderTabs();renderThread();};
     const badge=document.createElement('span');badge.className='badge';
-    badge.textContent=(c.title||'ح').trim().charAt(0).toUpperCase();
+    badge.textContent=((S.lang==='en'&&(c.title==='جلسة جديدة'||c.title==='جلسة سابقة'||!c.title))?'N':(c.title||'ح')).trim().charAt(0).toUpperCase();
     div.onclick=()=>{activeId=c.id;saveChats();renderChatList();renderTabs();renderThread();showChat();};
     const tm=document.createElement('span');tm.className='chat-time';tm.textContent=relTime(c.updated||c.created);div.append(span,tm,del,badge);list.appendChild(div);});
 }
