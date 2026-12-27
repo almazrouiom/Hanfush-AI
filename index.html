@@ -376,7 +376,7 @@ const PANELS=[
  ['shortcuts','⌨','اختصارات'],['providers','▦','الموفّرون'],['models','✦','النماذج'],
  ['extensions','▤','الملحقات'],['projects','🗀','المشاريع'],['workspaces','⎇','مساحات العمل'],
  ['server','🖥','الخادم'],['browser','◎','Browser'],
- ['automations','◷','عمليات الأتمتة'],['experimental','⚗','تجريبي'],['about','ⓘ','حول']];
+ ['automations','◷','عمليات الأتمتة'],['api','🔑','مفتاح API'],['experimental','⚗','تجريبي'],['about','ⓘ','حول']];
 function switchEl(key,onchange){
   const b=document.createElement('button');b.className='switch'+(S[key]?' on':'');
   b.setAttribute('aria-pressed',!!S[key]);
@@ -479,6 +479,40 @@ function buildSettings(){
   $('panel-automations').appendChild(card(
     row('فحص صحة Hanfush AI','كل صباح: التأكد أن الصفحة تشير للخادم الحالي وإصلاحه تلقائياً عند الحاجة',
       Object.assign(document.createElement('span'),{textContent:'● مفعّلة',style:'color:var(--ok)'}))));
+  /* API key */
+  const apiP=$('panel-api');
+  const apiBox=document.createElement('div');
+  const mkBtn=document.createElement('button');mkBtn.className='btn';mkBtn.textContent='إنشاء مفتاح جديد';
+  const keyOut=document.createElement('div');
+  keyOut.style.cssText='direction:ltr;text-align:left;word-break:break-all;font-family:monospace;font-size:13px;margin-top:10px';
+  const apiInfo=document.createElement('div');
+  apiInfo.style.cssText='color:var(--muted);font-size:13.5px;line-height:1.8;margin-top:10px';
+  apiInfo.innerHTML='Base URL: <code dir="ltr">'+(API_BASE||'')+'/v1</code><br>'+
+    'النموذج: <code dir="ltr">hanfush-auto</code> أو qwen-27b وgpt-oss-120b وغيرها من <code dir="ltr">/v1/models</code><br>'+
+    'الحد: 200 طلب يومياً لكل مفتاح. انسخ المفتاح فور إنشائه، لن يظهر مرة أخرى.';
+  let myApiKey='';
+  mkBtn.onclick=async()=>{
+    mkBtn.disabled=true;keyOut.textContent='جارٍ الإنشاء…';
+    try{
+      const r=await fetch(API_BASE+'/api/keys',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'hanfushcode'})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+      myApiKey=d.key;keyOut.textContent=myApiKey;
+      const cp=document.createElement('button');cp.className='btn';cp.textContent='نسخ';
+      cp.style.marginInlineStart='8px';
+      cp.onclick=()=>{navigator.clipboard.writeText(myApiKey);toast('نُسخ المفتاح');};
+      const rv=document.createElement('button');rv.className='btn';rv.textContent='إلغاء المفتاح';
+      rv.style.marginInlineStart='8px';
+      rv.onclick=async()=>{await fetch(API_BASE+'/api/keys',{method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'revoke',key:myApiKey})});
+        keyOut.textContent='أُلغي المفتاح';};
+      keyOut.appendChild(cp);keyOut.appendChild(rv);
+    }catch(e){keyOut.textContent='فشل الإنشاء: '+e.message;}
+    mkBtn.disabled=false;};
+  apiBox.appendChild(mkBtn);apiBox.appendChild(keyOut);apiBox.appendChild(apiInfo);
+  apiP.appendChild(card(row('مفتاح API','استخدمه في عميل Agent آخر متوافق مع OpenAI',null)));
+  apiP.appendChild(apiBox);
   /* About */
   $('panel-about').appendChild(card(
     row('HanfushCode','واجهة دردشة وبرمجة عربية · Qwen 27B و GPT-OSS 120B سحابياً، Qwen3 1.7B محلياً على Altare',null),
