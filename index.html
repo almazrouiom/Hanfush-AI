@@ -239,7 +239,7 @@ function renderChatList(){
     const span=document.createElement('span');span.textContent=(S.lang==='en'&&(c.title==='جلسة جديدة'||!c.title))?'New session':(S.lang==='en'&&c.title==='جلسة سابقة')?'Previous session':(c.title||'جلسة جديدة');
     const del=document.createElement('button');del.className='del';del.textContent='✕';
     del.onclick=e=>{e.stopPropagation();
-      if(!S.autoAccept&&!confirm(S.lang==='en'?'Delete this session?':'حذف هذه الجلسة؟'))return;
+      if(c.msgs&&c.msgs.length&&!S.autoAccept&&!confirm(S.lang==='en'?'Delete this session?':'حذف هذه الجلسة؟'))return;
       chats=chats.filter(x=>x.id!==c.id);
       if(!chats.length)chats=[{id:Date.now()+'',title:'جلسة جديدة',msgs:[]}];
       if(activeId===c.id)activeId=chats[0].id;
