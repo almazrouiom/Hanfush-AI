@@ -200,7 +200,7 @@ function applySettings(){
   $('attachBtn').style.display=S.extensions?'':'none';
   document.querySelectorAll('.bubble a').forEach(a=>{a.target=S.browser?'_blank':'_self';a.rel='noopener';});
   const fu=document.getElementById('followUps');if(fu)fu.style.display=S.experimental?'':'none';
-  $('sidebar').classList.toggle('hidden',S.layout==='tabs'&&innerWidth>860);
+  if(innerWidth>860)$('sidebar').classList.toggle('hidden',S.layout==='tabs');
   $('tabs').classList.toggle('on',S.layout==='tabs');
   renderTabs();renderAgent();renderModel();
 }
@@ -674,6 +674,7 @@ window._preset=PRESETS[0];
   count.style.cssText='color:var(--muted);font-size:12px';count.textContent='0/2000';
   row.appendChild(count);
   input.addEventListener('input',()=>count.textContent=input.value.length+'/2000');
+  const _ag=autoGrow;autoGrow=function(){_ag();count.textContent=input.value.length+'/2000';};
   // multi-file + drag & drop
   async function addFiles(files){for(const f of files){
       if(f.size>200000){toast('ملف كبير: '+f.name);continue;}
