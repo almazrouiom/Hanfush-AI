@@ -287,7 +287,7 @@ function bubble(role,text,meta){
   if(role==='ai'){const who=document.createElement('div');who.className='who';
     who.innerHTML='<span>'+(agent==='plan'?'plan':'build')+' · '+MODELS[modelChoice].name+(meta&&meta.provider?' · '+(S.lang==='en'?'via ':'ردّ عبر ')+meta.provider:'')+(meta&&meta.ttft?' · '+(S.lang==='en'?'first token ':'أول حرف ')+meta.ttft+'s':'')+'</span><span class="dot"></span>';
     wrap.appendChild(who);}
-  const b=document.createElement('div');b.className='bubble';
+  const b=document.createElement('div');b.className='bubble';b.setAttribute('dir','auto');
   if(role==='ai')b.innerHTML=format(text);else b.textContent=text;
   wrap.appendChild(b);
   if(role==='ai'&&text){const act=document.createElement('div');act.className='actions';
@@ -729,6 +729,20 @@ buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.datase
     buildMenus();renderThread();checkHealth();
   };
   applySettings();
+})();
+
+
+/* ---------- Arabic text inside English UI ---------- */
+(function(){
+  const style=document.createElement('style');
+  style.textContent=
+   '.chat-item span,.tab,.chip-sugg,.menu-item,.side-item span,.row b,.row small,'+
+   '.set-panel h3,.empty-state,#pinnedBox span{unicode-bidi:plaintext;text-align:start}'+
+   '.msg .bubble{direction:auto}'+
+   'html[dir=ltr] .msg.user .bubble{text-align:start}'+
+   '.bubble p,.bubble li,.bubble h3,.bubble h4{unicode-bidi:plaintext;text-align:start}';
+  document.head.appendChild(style);
+  document.querySelectorAll('.chip-sugg,#searchInput').forEach(el=>el.setAttribute('dir','auto'));
 })();
 
 </script>
