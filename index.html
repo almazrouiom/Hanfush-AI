@@ -745,6 +745,75 @@ buildSettings=function(){_bs();const pref=$('panel-prefs');if(!pref||pref.datase
   document.querySelectorAll('.chip-sugg,#searchInput').forEach(el=>el.setAttribute('dir','auto'));
 })();
 
+
+/* ---------- Settings + agent menu in English ---------- */
+(function(){
+  const EN={'التفضيلات':'Preferences','المظهر':'Appearance','الإشعارات':'Notifications',
+  'اختصارات':'Shortcuts','الموفّرون':'Providers','النماذج':'Models','الملحقات':'Extensions',
+  'المشاريع':'Projects','مساحات العمل':'Workspaces','الخادم':'Server','الإقران':'Pairing',
+  'عمليات الأتمتة':'Automations','تجريبي':'Experimental','حول':'About',
+  'التخطيط':'Layout','عرض الجلسات كعلامات تبويب أو كقائمة في الشريط الجانبي':'Show sessions as tabs or as a sidebar list',
+  'الشريط الجانبي':'Sidebar','علامات التبويب':'Tabs','اللغة':'Language',
+  'تغيير لغة العرض لـ HanfushCode':'Change the HanfushCode display language',
+  'العربية':'Arabic','تبدأ الجلسات الجديدة في':'New sessions start in',
+  'اختر مكان بدء الجلسات الجديدة':'Choose where new sessions start',
+  'المشروع الحالي':'Current project','الرئيسية':'Home',
+  'شجرة العمل الافتراضية':'Default worktree',
+  'تستخدم الجلسات الجديدة النسخة الرئيسية من المشروع':'New sessions use the main copy of the project',
+  'شجرة العمل الرئيسية':'Main worktree','شجرة جديدة لكل جلسة':'New worktree per session',
+  'قبول الأذونات تلقائيًا':'Auto-accept permissions',
+  'الموافقة على طلبات الأذونات دون سؤال، مثل حذف الجلسات':'Approve permission requests without asking, e.g. deleting sessions',
+  'إظهار الوكيل':'Show agent',
+  'التبديل بين الوكلاء في محرر الرسائل. عند إخفائه، يُستخدم وكيل Build افتراضيًا':'Switch agents in the composer. When hidden, Build is used by default',
+  'سلوك المتابعة':'Follow-up behavior',
+  'اختر وضع رسائل المتابعة في قائمة الانتظار أو توجيه الدور الحالي. استخدم Ctrl+Enter للتبديل':'Queue follow-ups or steer the current turn. Use Ctrl+Enter to toggle',
+  'توجيه':'Steer','قائمة انتظار':'Queue','السمة':'Theme','المظهر الداكن أو الفاتح':'Dark or light appearance',
+  'داكن':'Dark','فاتح':'Light','إشعارات المتصفح':'Browser notifications',
+  'تنبيه عند اكتمال الرد وأنت خارج الصفحة':'Notify when a reply finishes while you are away',
+  'جلسة جديدة':'New session','إرسال':'Send','سطر جديد':'New line',
+  'تبديل سلوك المتابعة':'Toggle follow-up behavior','البحث في الجلسات':'Search sessions',
+  'الإعدادات':'Settings','إيقاف الرد':'Stop reply',
+  'Qwen 27B و GPT-OSS 120B عبر مفتاح محفوظ في الخادم':'Qwen 27B and GPT-OSS 120B via a key stored on the server',
+  'Qwen3 1.7B محلي على خادم hanfush-ai':'Local Qwen3 1.7B on the hanfush-ai server',
+  '● متصل':'● Connected','○ غير معروف':'○ Unknown','● يعمل':'● Running',
+  '✓ الحالي':'✓ Current','استخدام':'Use',
+  'إرفاق ملفات الكود النصية من زر ＋ في المحرر':'Attach text/code files from the ＋ button in the composer',
+  'المشروع الحالي · ~/hanfush-ai':'Current project · ~/hanfush-ai','● نشط':'● Active',
+  'مساحة العمل الرئيسية':'Main workspace','كل الجلسات محفوظة في متصفحك':'All sessions are saved in your browser',
+  'ربط أجهزة أخرى بنفس الجلسات (قريباً)':'Link other devices to the same sessions (soon)',
+  'فتح الروابط في تبويب جديد':'Open links in a new tab','ميزات تجريبية':'Experimental features',
+  'تفعيل الميزات قيد التجربة':'Enable features under testing',
+  'الخادم الخلفي':'Backend server','إعادة الفحص':'Recheck','الحالة':'Status',
+  'غير متصل':'Not connected','الرابط الثابت':'Fixed link',
+  'فحص صحة Hanfush AI':'Hanfush AI health check',
+  'كل صباح: التأكد أن الصفحة تشير للخادم الحالي وإصلاحه تلقائياً عند الحاجة':'Every morning: verify the page points to the current server and auto-repair if needed',
+  '● مفعّلة':'● Enabled',
+  'واجهة دردشة وبرمجة عربية · Qwen 27B و GPT-OSS 120B سحابياً، Qwen3 1.7B محلياً على Altare':'Arabic chat & coding UI · Qwen 27B and GPT-OSS 120B in the cloud, local Qwen3 1.7B on Altare',
+  'الإصدار':'Version','1.0 · 26 ديسمبر 2026':'1.0 · 26 December 2026',
+  'تذكّر عني':'Remember about me',
+  'تفضيلات دائمة تُرسل مع كل محادثة (مهنة، أسلوب، لهجة)':'Permanent preferences sent with every chat (job, style, dialect)',
+  'ينفّذ ويكتب الكود كاملاً':'Executes and writes full code',
+  'يخطّط فقط دون تنفيذ':'Plans only, no execution'};
+  function translate(root){
+    if(S.lang!=='en'||!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(n=>{const t=n.nodeValue.trim();
+      if(EN[t])n.nodeValue=n.nodeValue.replace(t,EN[t]);
+      else if(t.startsWith('يعمل · النموذج المحلي'))
+        n.nodeValue=n.nodeValue.replace(t,'Running · local model '+t.split(' ').pop());});
+    root.querySelectorAll('option').forEach(o=>{if(EN[o.textContent.trim()])
+      o.textContent=EN[o.textContent.trim()];});
+  }
+  const _bs2=buildSettings;
+  buildSettings=function(){_bs2();translate($('settings'));};
+  const _bm=buildMenus;
+  buildMenus=function(){_bm();translate($('agentMenu'));translate($('modelMenu'));};
+  const _ap2=applySettings;
+  applySettings=function(){_ap2();translate($('settings'));};
+  buildMenus();
+})();
+
 </script>
 <div id="toast" role="status" aria-live="polite"></div></body>
 </html>
