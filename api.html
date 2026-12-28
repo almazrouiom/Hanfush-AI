@@ -1,22 +1,35 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HanfushCode API Key</title>
+<title>Hanfush Chat — مفتاح API</title>
 <style>
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b0a12;color:#f2f0ff;line-height:1.7}
-main{max-width:760px;margin:0 auto;padding:32px 20px 60px}
-h1{font-size:28px;margin:0 0 6px}.sub{color:#a5a3c0;margin:0 0 24px}
-.card{background:#13121c;border:1px solid rgba(167,139,250,.22);border-radius:16px;padding:20px;margin-bottom:16px}
-button{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}
-button.ghost{background:#26243a;color:#f2f0ff}
+:root{--bg:#faf9f5;--surface:#fff;--text:#1f1e1d;--muted:#6b6a66;--border:#e8e4da;--accent:#c96442;--accent-soft:#f3e2d9;--warn:#b45309;--shadow:0 12px 34px rgba(90,70,40,.10);--code:#2a2927}
+html[data-theme=dark]{--bg:#1f1e1d;--surface:#2a2927;--text:#f5f1ea;--muted:#b8b2a7;--border:#3d3a36;--accent:#e08a68;--accent-soft:#4a332a;--shadow:0 12px 34px rgba(0,0,0,.35);--code:#171615}
+*{box-sizing:border-box;transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,Tahoma,sans-serif;line-height:1.75}
+main{max-width:720px;margin:0 auto;padding:28px 18px 56px;animation:fadeUp .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:19px;background:linear-gradient(135deg,#d97757,#c96442 55%,#a84e2e);box-shadow:0 6px 18px rgba(201,100,66,.35)}
+.brand b{font-size:19px}.brand b span{color:var(--accent)}
+.brand a{margin-inline-start:auto;color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:var(--shadow)}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 24px;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s ease}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.96)}
+button.ghost{background:var(--accent-soft);color:var(--accent)}
 code,pre{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace}
-pre{background:#050505;border:1px solid rgba(167,139,250,.22);border-radius:12px;padding:14px;overflow-x:auto;font-size:13px}
-.keybox{display:none;word-break:break-all;background:#1b1a28;border:1px dashed #7c3aed;border-radius:12px;padding:14px;margin-top:14px}
-.warn{color:#fbbf24;font-size:14px}.muted{color:#a5a3c0;font-size:14px}
-input{width:100%;box-sizing:border-box;background:#1b1a28;color:#f2f0ff;border:1px solid rgba(167,139,250,.3);border-radius:10px;padding:11px 14px;font:inherit;margin-bottom:12px}
-a{color:#a78bfa}
+pre{background:var(--code);color:#f5f1ea;border:1px solid var(--border);border-radius:16px;padding:14px;overflow-x:auto;font-size:13px}
+.keybox{display:none;word-break:break-all;background:var(--accent-soft);border:1px dashed var(--accent);border-radius:16px;padding:16px;margin-top:14px}
+.warn{color:var(--warn);font-size:14px;font-weight:600}.muted{color:var(--muted);font-size:14px}
+input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:12px 18px;font:inherit;margin-bottom:14px;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,100,66,.18)}
+a{color:var(--accent);text-decoration:none;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<h1>مفتاح HanfushCode API</h1>
+<div class="brand"><i>H</i><b>Hanfush <span>Chat</span></b><a href="./">المحادثة ←</a></div>
+<h1>مفتاح API</h1>
 <p class="sub">أنشئ مفتاحاً واستخدمه في أي عميل Agent يدعم OpenAI API — مثل OpenCode أو Cursor أو أي تطبيق متوافق.</p>
 <div class="card">
 <h2>١) إنشاء مفتاح</h2>
@@ -41,9 +54,11 @@ a{color:#a78bfa}
   -d '{"model":"hanfush-auto","messages":[{"role":"user","content":"مرحبا"}]}'</pre>
 <p class="muted">الحد: 200 طلب يومياً لكل مفتاح. الخدمة مجانية وتعتمد على حصص مجانية، فقد تتوقف مؤقتاً عند نفادها.</p>
 </div>
-<p><a href="./">العودة إلى HanfushCode</a></p>
+<p><a href="./">العودة إلى Hanfush Chat</a></p>
 </main>
 <script>
+try{const st=JSON.parse(localStorage.getItem('hanfushChat:v2:settings')||'{}');
+ if(st.theme)document.documentElement.dataset.theme=st.theme;}catch(e){}
 let backend='',myKey='';
 fetch('config.json?t='+Date.now()).then(r=>r.json()).then(c=>{
   backend=(c.backend||c.apiBase||'').replace(/\/$/,'');
