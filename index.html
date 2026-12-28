@@ -124,13 +124,13 @@ dialog h2{margin:0 0 14px;font-size:19px}
  <div id="backdrop"></div>
  <aside id="side">
   <div class="brand"><i>H</i><span>Hanfush <b>Chat</b></span></div>
-  <button class="side-btn" id="newBtn"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>محادثة جديدة</button>
-  <input id="searchInput" placeholder="ابحث في المحادثات…"><div class="side-label">المحادثات</div>
+  <button class="side-btn" id="newBtn"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg id="newLabel">محادثة جديدة</button>
+  <input id="searchInput" placeholder="ابحث في المحادثات…"><div class="side-label" id="chatsLabel">المحادثات</div>
   <div id="chatList"></div>
   <div class="side-foot">
-   <a href="api.html">مفتاح API</a>
-   <a href="status.html">حالة الخادم</a>
-   <button class="side-btn" id="settingsBtn">⚙️ الإعدادات</button><button class="side-btn" id="exportBtn">⬇ تصدير المحادثات</button><button class="side-btn" id="importBtn">⬆ استيراد</button><input type="file" id="importFile" accept=".json" hidden><button class="side-btn" id="themeBtn">🌙 المظهر الداكن</button>
+   <a href="api.html" id="apiLink">مفتاح API</a>
+   <a href="status.html" id="statusLink">حالة الخادم</a>
+   <button class="side-btn" id="settingsBtn">⚙️ <span id="settingsLabel">الإعدادات</span></button><button class="side-btn" id="exportBtn">⬇ <span id="exportLabel">تصدير المحادثات</span></button><button class="side-btn" id="importBtn">⬆ <span id="importLabel">استيراد</span></button><input type="file" id="importFile" accept=".json" hidden><button class="side-btn" id="themeBtn">🌙 المظهر الداكن</button>
   </div>
  </aside>
  <main id="main">
@@ -152,12 +152,12 @@ dialog h2{margin:0 0 14px;font-size:19px}
  </main>
 </div>
 <div class="menu" id="modelMenu"></div><div class="menu" id="presetMenu"></div>
-<dialog id="settingsDlg"><h2>الإعدادات</h2>
-<div class="set-row"><div class="grow"><b>المظهر</b><small>فاتح أو داكن</small></div><button class="btn" id="setTheme">تبديل</button></div>
-<div class="set-row"><div class="grow"><b>اللغة والاتجاه</b><small>العربية RTL أو English LTR</small></div><button class="btn" id="setLang">English</button></div>
-<div class="set-row"><div class="grow"><b>مفتاح API</b><small>لاستخدامه في أدوات أخرى — يُعرض مرة واحدة، 200 طلب/يوم</small></div><button class="btn primary" id="apiCreate">إنشاء مفتاح</button></div>
+<dialog id="settingsDlg"><h2 id="dlgTitle">الإعدادات</h2>
+<div class="set-row"><div class="grow"><b id="setThemeT">المظهر</b><small id="setThemeS">فاتح أو داكن</small></div><button class="btn" id="setTheme">تبديل</button></div>
+<div class="set-row"><div class="grow"><b id="setLangT">اللغة والاتجاه</b><small id="setLangS">العربية RTL أو English LTR</small></div><button class="btn" id="setLang">English</button></div>
+<div class="set-row"><div class="grow"><b id="setApiT">مفتاح API</b><small id="setApiS">لاستخدامه في أدوات أخرى — يُعرض مرة واحدة، 200 طلب/يوم</small></div><button class="btn primary" id="apiCreate">إنشاء مفتاح</button></div>
 <div id="apiKeyOut"></div>
-<div class="set-row"><div class="grow"><b>مسح كل المحادثات</b><small>يُحذف السجل من هذا المتصفح</small></div><button class="btn" id="clearChats">مسح</button></div>
+<div class="set-row"><div class="grow"><b id="setClearT">مسح كل المحادثات</b><small id="setClearS">يُحذف السجل من هذا المتصفح</small></div><button class="btn" id="clearChats">مسح</button></div>
 <div style="margin-top:16px;text-align:end"><button class="btn" id="settingsClose">إغلاق</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -202,7 +202,7 @@ function newChat(){const c={id:Date.now().toString(36),title:'محادثة جد�
 function renderList(){
  $('chatList').innerHTML=chats.filter(c=>c.msgs.length&&(!query||c.title.includes(query)||c.msgs.some(m=>m.content.includes(query)))).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)).map(c=>
   '<div class="chat-item'+(c.id===activeId?' active':'')+'" data-id="'+c.id+'"><span>'+(c.pinned?'📌 ':'')+esc(c.title)+'</span><button class="del" data-del="'+c.id+'" aria-label="حذف">✕</button></div>').join('')
-  ||'<div style="color:var(--muted);font-size:13.5px;padding:8px 12px">لا محادثات بعد</div>';
+  ||'<div style="color:var(--muted);font-size:13.5px;padding:8px 12px">'+t().none+'</div>';
  document.querySelectorAll('.chat-item').forEach(el=>el.onclick=e=>{
    if(e.target.dataset.del){chats=chats.filter(c=>c.id!==e.target.dataset.del);if(activeId===e.target.dataset.del)activeId=(chats[0]||{}).id||'';save();renderList();renderThread();return}
    activeId=el.dataset.id;save();renderList();renderThread();closeSide()});
@@ -215,8 +215,8 @@ function bubble(role,html){
 function renderThread(){
  const c=active();$('thread').innerHTML='';
  if(!c||!c.msgs.length){
-  $('thread').innerHTML='<div id="welcome"><div class="mark">H</div><h1>كيف أقدر أساعدك اليوم؟</h1><p>اسألني عن الكتابة أو البرمجة أو أي شيء يخطر ببالك.</p>'+
-  '<div class="chips">'+['اكتب لي وصف منتج','اشرح لي فكرة ببساطة','ساعدني في كود','أعطني أفكار محتوى'].map(s=>'<button class="chip">'+s+'</button>').join('')+'</div></div>';
+  $('thread').innerHTML='<div id="welcome"><div class="mark">H</div><h1>'+t().welcome+'</h1><p>'+t().welcomeSub+'</p>'+
+  '<div class="chips">'+t().chips.map(s=>'<button class="chip">'+s+'</button>').join('')+'</div></div>';
   document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{$('input').value=ch.textContent;autoGrow();send()});
   return;
  }
@@ -228,14 +228,14 @@ function renderThread(){
 }
 function addActions(b,text){
  const a=document.createElement('div');a.className='actions';
- a.innerHTML='<button data-a="copy">نسخ</button><button data-a="listen">استماع</button><button data-a="pin">تثبيت المحادثة</button>';
+ a.innerHTML='<button data-a="copy">'+t().copy+'</button><button data-a="listen">'+t().listen+'</button><button data-a="pin">'+t().pin+'</button>';
  a.onclick=e=>{const k=e.target.dataset.a;if(!k)return;
-  if(k==='copy'){if(navigator.clipboard)navigator.clipboard.writeText(text);e.target.textContent='تم النسخ ✓';setTimeout(()=>e.target.textContent='نسخ',1500)}
+  if(k==='copy'){if(navigator.clipboard)navigator.clipboard.writeText(text);e.target.textContent=t().copied;setTimeout(()=>e.target.textContent=t().copy,1500)}
   if(k==='listen'){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[#*`]/g,''));u.lang='ar-SA';speechSynthesis.speak(u)}
   if(k==='pin'){const c=active();if(c){c.pinned=!c.pinned;save();renderList()}}};
  b.parentElement.appendChild(a);
  const f=document.createElement('div');f.className='follow';
- f.innerHTML=['اشرح أكثر','أعطني مثالاً','لخّص ذلك'].map(x=>'<button>'+x+'</button>').join('');
+ f.innerHTML=t().follow.map(x=>'<button>'+x+'</button>').join('');
  f.onclick=e=>{if(e.target.tagName==='BUTTON'){$('input').value=e.target.textContent;send()}};
  b.parentElement.appendChild(f);
 }
@@ -289,11 +289,11 @@ async function resolveBackend(){
 async function checkHealth(){
  const st=$('status');
  try{const r=await fetch(API_BASE+'/health');const d=await r.json();
-  st.className=d.ok?'ok':'bad';st.querySelector('span').textContent=d.ok?'متصل':'غير متصل';
- }catch(e){st.className='bad';st.querySelector('span').textContent='غير متصل'}
+  st.className=d.ok?'ok':'bad';st.querySelector('span').textContent=d.ok?t().connected:t().disconnected;
+ }catch(e){st.className='bad';st.querySelector('span').textContent=t().disconnected}
 }
 function renderModel(){
- $('modelName').textContent=(MODELS.find(m=>m[0]===model)||MODELS[0])[1];
+ $('modelName').textContent=model==='auto'?t().auto:(MODELS.find(m=>m[0]===model)||MODELS[0])[1];
  $('modelMenu').innerHTML=MODELS.map(m=>'<button class="menu-item'+(m[0]===model?' active':'')+'" data-m="'+m[0]+'"><span>'+m[1]+'<small>'+m[2]+'</small></span><span class="check">✓</span></button>').join('');
  document.querySelectorAll('#modelMenu .menu-item').forEach(el=>el.onclick=()=>{
   model=el.dataset.m;localStorage.setItem('hanfushChatModel',model);renderModel();$('modelMenu').classList.remove('open')});
@@ -308,7 +308,7 @@ $('menuBtn').onclick=()=>{const s=$('side');s.classList.toggle('hidden');
 $('backdrop').onclick=closeSide;
 $('newBtn').onclick=newChat;
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('hanfushChatTheme',t);
- $('themeBtn').textContent=t==='dark'?'☀️ المظهر الفاتح':'🌙 المظهر الداكن'}
+ $('themeBtn').textContent=t==='dark'?T[lang].light:T[lang].dark}
 $('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 applyTheme(localStorage.getItem('hanfushChatTheme')||'light');
 if(innerWidth<=860)$('side').classList.add('hidden');
@@ -317,11 +317,34 @@ $('input').addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}});
 $('sendBtn').onclick=()=>send();
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Full AR/EN language */
+let lang=localStorage.getItem('hanfushLang')||'ar';
+const T={
+ ar:{newChat:'محادثة جديدة',chats:'المحادثات',api:'مفتاح API',status:'حالة الخادم',settings:'الإعدادات',exp:'تصدير المحادثات',imp:'استيراد',dark:'🌙 المظهر الداكن',light:'☀️ المظهر الفاتح',search:'ابحث في المحادثات…',none:'لا محادثات بعد',welcome:'كيف أقدر أساعدك اليوم؟',welcomeSub:'اسألني عن الكتابة أو البرمجة أو أي شيء يخطر ببالك.',chips:['اكتب لي وصف منتج','اشرح لي فكرة ببساطة','ساعدني في كود','أعطني أفكار محتوى'],ask:'كيف أقدر أساعدك اليوم؟',askPlan:'صِف ما تريد التخطيط له…',hint:'Hanfush Chat قد يخطئ أحياناً — تحقق من المعلومات المهمة.',connected:'متصل',disconnected:'غير متصل',connecting:'جارٍ الاتصال…',thinking:'يفكّر…',copy:'نسخ',copied:'تم النسخ ✓',listen:'استماع',pin:'تثبيت المحادثة',follow:['اشرح أكثر','أعطني مثالاً','لخّص ذلك'],dlg:'الإعدادات',theme:'المظهر',themeSub:'فاتح أو داكن',toggle:'تبديل',langT:'اللغة والاتجاه',langSub:'العربية RTL أو English LTR',apiT:'مفتاح API',apiSub:'لاستخدامه في أدوات أخرى — يُعرض مرة واحدة، 200 طلب/يوم',createKey:'إنشاء مفتاح',clearT:'مسح كل المحادثات',clearSub:'يُحذف السجل من هذا المتصفح',clear:'مسح',close:'إغلاق',presets:['عام','كتابة','تلخيص','ترجمة','شرح مبسط'],auto:'تلقائي',model:'النموذج: '},
+ en:{newChat:'New chat',chats:'Chats',api:'API key',status:'Server status',settings:'Settings',exp:'Export chats',imp:'Import',dark:'🌙 Dark theme',light:'☀️ Light theme',search:'Search chats…',none:'No chats yet',welcome:'How can I help you today?',welcomeSub:'Ask me about writing, coding, or anything on your mind.',chips:['Write a product description','Explain an idea simply','Help me with code','Give me content ideas'],ask:'How can I help you today?',askPlan:'Describe what to plan…',hint:'Hanfush Chat can make mistakes — verify important information.',connected:'Connected',disconnected:'Disconnected',connecting:'Connecting…',thinking:'Thinking…',copy:'Copy',copied:'Copied ✓',listen:'Listen',pin:'Pin chat',follow:['Explain more','Give an example','Summarize that'],dlg:'Settings',theme:'Theme',themeSub:'Light or dark',toggle:'Toggle',langT:'Language & direction',langSub:'Arabic RTL or English LTR',apiT:'API key',apiSub:'For use in other tools — shown once, 200 requests/day',createKey:'Create key',clearT:'Clear all chats',clearSub:'Deletes history from this browser',clear:'Clear',close:'Close',presets:['General','Writing','Summarize','Translate','Simple explain'],auto:'Auto',model:'Model: '}};
+const t=()=>T[lang];
+function applyLang(){
+ const d=t();
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ localStorage.setItem('hanfushLang',lang);
+ const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ set('newLabel',d.newChat);set('chatsLabel',d.chats);set('apiLink',d.api);set('statusLink',d.status);
+ set('settingsLabel',d.settings);set('exportLabel',d.exp);set('importLabel',d.imp);
+ set('dlgTitle',d.dlg);set('setThemeT',d.theme);set('setThemeS',d.themeSub);set('setTheme',d.toggle);
+ set('setLangT',d.langT);set('setLangS',d.langSub);set('setApiT',d.apiT);set('setApiS',d.apiSub);
+ set('apiCreate',d.createKey);set('setClearT',d.clearT);set('setClearS',d.clearSub);
+ set('clearChats',d.clear);set('settingsClose',d.close);
+ $('searchInput').placeholder=d.search;$('hint').textContent=d.hint;
+ $('setLang').textContent=lang==='ar'?'English':'العربية';
+ applyTheme(document.documentElement.dataset.theme);
+ renderAgent();renderPreset();renderModel();renderList();renderThread();checkHealth();
+}
 /* Restored features wiring */
 function renderAgent(){$('agentName').textContent=agent==='plan'?'Plan':'Build';
- $('input').placeholder=agent==='plan'?'صِف ما تريد التخطيط له…':'كيف أقدر أساعدك اليوم؟'}
+ $('input').placeholder=agent==='plan'?t().askPlan:t().ask}
 $('agentBtn').onclick=()=>{agent=agent==='plan'?'build':'plan';localStorage.setItem('hanfushAgent',agent);renderAgent()};
-function renderPreset(){$('presetName').textContent=preset;
+function renderPreset(){$('presetName').textContent=t().presets[PRESETS.findIndex(x=>x[0]===preset)]||preset;
  $('presetMenu').innerHTML=PRESETS.map(x=>'<button class="menu-item'+(x[0]===preset?' active':'')+'" data-p="'+x[0]+'"><span>'+x[0]+'</span><span class="check">✓</span></button>').join('');
  document.querySelectorAll('#presetMenu .menu-item').forEach(el=>el.onclick=()=>{preset=el.dataset.p;localStorage.setItem('hanfushPreset',preset);renderPreset();$('presetMenu').classList.remove('open')})}
 $('presetBtn').onclick=e=>{e.stopPropagation();const m=$('presetMenu'),r=$('presetBtn').getBoundingClientRect();
@@ -347,9 +370,7 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 $('settingsBtn').onclick=()=>$('settingsDlg').showModal();
 $('settingsClose').onclick=()=>$('settingsDlg').close();
 $('setTheme').onclick=()=>$('themeBtn').click();
-$('setLang').onclick=()=>{const en=document.documentElement.dir!=='ltr';
- document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'ar';
- $('setLang').textContent=en?'العربية':'English'};
+$('setLang').onclick=()=>{lang=lang==='ar'?'en':'ar';applyLang()};
 $('clearChats').onclick=()=>{if(confirm('مسح كل المحادثات من هذا المتصفح؟')){chats=[];activeId='';save();renderList();renderThread();$('settingsDlg').close()}};
 $('apiCreate').onclick=async()=>{const out=$('apiKeyOut');out.style.display='block';out.textContent='جارٍ الإنشاء…';
  try{if(!API_BASE)await resolveBackend();
@@ -357,8 +378,7 @@ $('apiCreate').onclick=async()=>{const out=$('apiKeyOut');out.style.display='blo
   const d=await r.json();if(!r.ok||!d.key)throw new Error(d.error||'فشل الإنشاء');
   out.textContent=d.key+'\nBase URL: '+API_BASE+'/v1\nانسخه الآن — لن يظهر مجدداً.';
  }catch(err){out.textContent=err.message}};
-renderAgent();renderPreset();
-renderModel();renderList();renderThread();autoGrow();resolveBackend();
+applyLang();autoGrow();resolveBackend();
 </script>
 </body>
 </html>
