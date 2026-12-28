@@ -7,12 +7,17 @@
 html[data-theme=dark]{--bg:#1f1e1d;--surface:#2a2927;--text:#f5f1ea;--muted:#b8b2a7;--border:#3d3a36;--accent:#e08a68;--accent-soft:#4a332a;--shadow:0 12px 34px rgba(0,0,0,.35);--code:#171615}
 *{box-sizing:border-box;transition:background-color .35s ease,color .35s ease,border-color .35s ease}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,Tahoma,sans-serif;line-height:1.75}
+html[lang=en] body{font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif}
 main{max-width:720px;margin:0 auto;padding:28px 18px 56px;animation:fadeUp .55s cubic-bezier(.2,.8,.25,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;flex-wrap:wrap}
 .brand i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:19px;background:linear-gradient(135deg,#d97757,#c96442 55%,#a84e2e);box-shadow:0 6px 18px rgba(201,100,66,.35)}
 .brand b{font-size:19px}.brand b span{color:var(--accent)}
-.brand a{margin-inline-start:auto;color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+.brand-tools{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand a{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--surface);box-shadow:var(--shadow)}
+.lang-switch button{padding:6px 12px;background:transparent;color:var(--muted);font-size:13px;line-height:1.2}
+.lang-switch button[aria-pressed=true]{background:var(--accent);color:#fff}
 h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}
 .sub{color:var(--muted);margin:0 0 22px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:var(--shadow)}
@@ -26,47 +31,116 @@ pre{background:var(--code);color:#f5f1ea;border:1px solid var(--border);border-r
 input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:12px 18px;font:inherit;margin-bottom:14px;outline:none}
 input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,100,66,.18)}
 a{color:var(--accent);text-decoration:none;font-weight:600}
+@media(max-width:560px){.brand-tools{margin-inline-start:0}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<div class="brand"><i>H</i><b>Hanfush <span>Chat</span></b><a href="./">المحادثة ←</a></div>
-<h1>مفتاح API</h1>
-<p class="sub">أنشئ مفتاحاً واستخدمه في أي عميل Agent يدعم OpenAI API — مثل OpenCode أو Cursor أو أي تطبيق متوافق.</p>
+<div class="brand"><i>H</i><b>Hanfush <span>Chat</span></b>
+<div class="brand-tools">
+<div class="lang-switch" role="group" aria-label="Language / اللغة">
+<button type="button" id="langAr" aria-pressed="true">العربية</button>
+<button type="button" id="langEn" aria-pressed="false">English</button>
+</div>
+<a href="./" id="backTop">المحادثة ←</a>
+</div></div>
+<h1 id="title">مفتاح API</h1>
+<p class="sub" id="sub">أنشئ مفتاحاً واستخدمه في أي عميل Agent يدعم OpenAI API — مثل OpenCode أو Cursor أو أي تطبيق متوافق.</p>
 <div class="card">
-<h2>١) إنشاء مفتاح</h2>
+<h2 id="createTitle">١) إنشاء مفتاح</h2>
 <input id="name" placeholder="اسم المفتاح (اختياري)">
 <button id="create">إنشاء مفتاح جديد</button>
 <div class="keybox" id="keybox">
-<div class="warn">انسخ المفتاح الآن — لن يظهر مرة أخرى.</div>
+<div class="warn" id="warn">انسخ المفتاح الآن — لن يظهر مرة أخرى.</div>
 <code id="key"></code><br><br>
 <button class="ghost" id="copy">نسخ المفتاح</button>
 <button class="ghost" id="revoke">إلغاء هذا المفتاح</button>
 </div>
-<p class="muted" id="status"></p>
+<p class="muted" id="status" aria-live="polite"></p>
 </div>
 <div class="card">
-<h2>٢) إعداد العميل</h2>
-<p>Base URL:</p><pre id="base">جارٍ التحميل…</pre>
-<p>النموذج الافتراضي: <code>hanfush-auto</code> — أو اختر: qwen-27b، gpt-oss-120b، deepseek-v4-flash، gemma-4-26b، gpt-oss-20b، qwen4-35b، local-qwen3-1.7b وغيرها من <code>/v1/models</code>.</p>
-<p>مثال:</p>
-<pre id="curl">curl BASE/v1/chat/completions \
-  -H "Authorization: Bearer YOUR_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"hanfush-auto","messages":[{"role":"user","content":"مرحبا"}]}'</pre>
-<p class="muted">الحد: 200 طلب يومياً لكل مفتاح. الخدمة مجانية وتعتمد على حصص مجانية، فقد تتوقف مؤقتاً عند نفادها.</p>
+<h2 id="setupTitle">٢) إعداد العميل</h2>
+<p id="baseLabel">Base URL:</p><pre id="base">جارٍ التحميل…</pre>
+<p id="modelsText">النموذج الافتراضي: <code>hanfush-auto</code> — أو اختر: qwen-27b، gpt-oss-120b، deepseek-v4-flash، gemma-4-26b، gpt-oss-20b، qwen4-35b، local-qwen3-1.7b وغيرها من <code>/v1/models</code>.</p>
+<p id="exampleLabel">مثال:</p>
+<pre id="curl"></pre>
+<p class="muted" id="limitText">الحد: 200 طلب يومياً لكل مفتاح. الخدمة مجانية وتعتمد على حصص مجانية، فقد تتوقف مؤقتاً عند نفادها.</p>
 </div>
-<p><a href="./">العودة إلى Hanfush Chat</a></p>
+<p><a href="./" id="back">العودة إلى Hanfush Chat</a></p>
 </main>
 <script>
-try{const st=JSON.parse(localStorage.getItem('hanfushChat:v2:settings')||'{}');
- if(st.theme)document.documentElement.dataset.theme=st.theme;}catch(e){}
-let backend='',myKey='';
+const T={
+ar:{title:'مفتاح API',backTop:'المحادثة ←',back:'العودة إلى Hanfush Chat',
+sub:'أنشئ مفتاحاً واستخدمه في أي عميل Agent يدعم OpenAI API — مثل OpenCode أو Cursor أو أي تطبيق متوافق.',
+createTitle:'١) إنشاء مفتاح',namePh:'اسم المفتاح (اختياري)',create:'إنشاء مفتاح جديد',
+warn:'انسخ المفتاح الآن — لن يظهر مرة أخرى.',copy:'نسخ المفتاح',copied:'تم النسخ ✓',revoke:'إلغاء هذا المفتاح',
+setupTitle:'٢) إعداد العميل',baseLabel:'Base URL:',loading:'جارٍ التحميل…',
+models:'النموذج الافتراضي: <code>hanfush-auto</code> — أو اختر: qwen-27b، gpt-oss-120b، deepseek-v4-flash، gemma-4-26b، gpt-oss-20b، qwen4-35b، local-qwen3-1.7b وغيرها من <code>/v1/models</code>.',
+example:'مثال:',greeting:'مرحبا',
+limit:'الحد: 200 طلب يومياً لكل مفتاح. الخدمة مجانية وتعتمد على حصص مجانية، فقد تتوقف مؤقتاً عند نفادها.',
+loadFailed:'تعذر تحميل عنوان الخادم',creating:'جارٍ الإنشاء…',
+created:n=>'تم إنشاء المفتاح. الحد اليومي: '+n+' طلب.',createFailed:'فشل إنشاء المفتاح: ',revoked:'أُلغي المفتاح.'},
+en:{title:'API key',backTop:'← Chat',back:'Back to Hanfush Chat',
+sub:'Create a key and use it in any agent client that supports the OpenAI API — such as OpenCode, Cursor, or any compatible app.',
+createTitle:'1) Create a key',namePh:'Key name (optional)',create:'Create a new key',
+warn:'Copy the key now — it will not be shown again.',copy:'Copy key',copied:'Copied ✓',revoke:'Revoke this key',
+setupTitle:'2) Configure your client',baseLabel:'Base URL:',loading:'Loading…',
+models:'Default model: <code>hanfush-auto</code> — or choose qwen-27b, gpt-oss-120b, deepseek-v4-flash, gemma-4-26b, gpt-oss-20b, qwen4-35b, local-qwen3-1.7b, and more from <code>/v1/models</code>.',
+example:'Example:',greeting:'Hello',
+limit:'Limit: 200 requests per day for each key. The service is free and depends on free quotas, so it may pause temporarily when they run out.',
+loadFailed:'Could not load the server address',creating:'Creating…',
+created:n=>'Key created. Daily limit: '+n+' requests.',createFailed:'Could not create the key: ',revoked:'Key revoked.'}};
+let settings={};
+try{settings=JSON.parse(localStorage.getItem('hanfushChat:v2:settings')||'{}')||{};}catch(e){}
+if(settings.theme)document.documentElement.dataset.theme=settings.theme;
+const queryLang=new URLSearchParams(location.search).get('lang');
+let lang=(queryLang==='ar'||queryLang==='en')?queryLang:
+  (settings.lang==='ar'||settings.lang==='en')?settings.lang:
+  ((navigator.language||'ar').toLowerCase().startsWith('ar')?'ar':'en');
+let backend='',myKey='',statusState=null;
+function renderStatus(){
+  const el=document.getElementById('status'),d=T[lang];
+  if(!statusState){el.textContent='';return;}
+  if(statusState.key==='created')el.textContent=d.created(statusState.value);
+  else if(statusState.key==='createFailed')el.textContent=d.createFailed+statusState.value;
+  else el.textContent=d[statusState.key]||'';
+}
+function renderCurl(){
+  const base=backend||'BASE';
+  document.getElementById('curl').textContent=
+`curl ${base}/v1/chat/completions \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"hanfush-auto","messages":[{"role":"user","content":"${T[lang].greeting}"}]}'`;
+}
+function applyLang(next,persist){
+  lang=next;const d=T[lang];
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title='Hanfush Chat — '+d.title;
+  for(const id of['title','sub','createTitle','create','warn','copy','revoke','setupTitle','baseLabel','exampleLabel','limitText','back','backTop'])
+    document.getElementById(id).textContent=d[id==='exampleLabel'?'example':id==='limitText'?'limit':id];
+  document.getElementById('name').placeholder=d.namePh;
+  document.getElementById('modelsText').innerHTML=d.models;
+  document.getElementById('base').textContent=backend?backend+'/v1':d.loading;
+  document.getElementById('langAr').setAttribute('aria-pressed',String(lang==='ar'));
+  document.getElementById('langEn').setAttribute('aria-pressed',String(lang==='en'));
+  renderCurl();renderStatus();
+  if(persist){
+    settings.lang=lang;
+    try{localStorage.setItem('hanfushChat:v2:settings',JSON.stringify(settings));}catch(e){}
+    const url=new URL(location.href);url.searchParams.set('lang',lang);
+    history.replaceState(null,'',url);
+  }
+}
+document.getElementById('langAr').onclick=()=>applyLang('ar',true);
+document.getElementById('langEn').onclick=()=>applyLang('en',true);
+applyLang(lang,false);
 fetch('config.json?t='+Date.now()).then(r=>r.json()).then(c=>{
   backend=(c.backend||c.apiBase||'').replace(/\/$/,'');
   document.getElementById('base').textContent=backend+'/v1';
-  document.getElementById('curl').textContent=document.getElementById('curl').textContent.replace('BASE',backend);
-}).catch(()=>{document.getElementById('status').textContent='تعذر تحميل عنوان الخادم';});
+  renderCurl();
+}).catch(()=>{statusState={key:'loadFailed'};renderStatus();});
 document.getElementById('create').onclick=async()=>{
-  const st=document.getElementById('status');st.textContent='جارٍ الإنشاء…';
+  statusState={key:'creating'};renderStatus();
   try{
     const r=await fetch(backend+'/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:document.getElementById('name').value||'key'})});
@@ -74,14 +148,18 @@ document.getElementById('create').onclick=async()=>{
     if(!r.ok)throw new Error(d.error||r.status);
     myKey=d.key;document.getElementById('key').textContent=myKey;
     document.getElementById('keybox').style.display='block';
-    st.textContent='تم إنشاء المفتاح. الحد اليومي: '+d.limit_per_day+' طلب.';
-  }catch(e){st.textContent='فشل الإنشاء: '+e.message;}
+    statusState={key:'created',value:d.limit_per_day};renderStatus();
+  }catch(e){statusState={key:'createFailed',value:e.message};renderStatus();}
 };
-document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(myKey);
+document.getElementById('copy').onclick=async()=>{
+  await navigator.clipboard.writeText(myKey);
+  const b=document.getElementById('copy');b.textContent=T[lang].copied;
+  setTimeout(()=>{b.textContent=T[lang].copy;},1600);
+};
 document.getElementById('revoke').onclick=async()=>{
   await fetch(backend+'/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({action:'revoke',key:myKey})});
   document.getElementById('keybox').style.display='none';
-  document.getElementById('status').textContent='أُلغي المفتاح.';
+  statusState={key:'revoked'};renderStatus();
 };
 </script></body></html>

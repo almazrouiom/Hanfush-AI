@@ -9,12 +9,17 @@
 html[data-theme=dark]{--bg:#1f1e1d;--surface:#2a2927;--text:#f5f1ea;--muted:#b8b2a7;--border:#3d3a36;--accent:#e08a68;--accent-soft:#4a332a;--shadow:0 12px 34px rgba(0,0,0,.35)}
 *{box-sizing:border-box;transition:background-color .35s ease,color .35s ease,border-color .35s ease}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,Tahoma,sans-serif;padding:28px 18px 48px}
+html[lang=en] body{font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif}
 .wrap{max-width:640px;margin:0 auto;animation:fadeUp .55s cubic-bezier(.2,.8,.25,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;flex-wrap:wrap}
 .brand i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:19px;background:linear-gradient(135deg,#d97757,#c96442 55%,#a84e2e);box-shadow:0 6px 18px rgba(201,100,66,.35)}
 .brand b{font-size:19px}.brand b span{color:var(--accent)}
-.brand a{margin-inline-start:auto;color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+.brand-tools{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand a{color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--surface);box-shadow:var(--shadow)}
+.lang-switch button{padding:6px 12px;background:transparent;color:var(--muted);font-size:13px;line-height:1.2}
+.lang-switch button[aria-pressed=true]{background:var(--accent);color:#fff}
 h1{font-size:26px;margin:0 0 6px;font-weight:700}
 .sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;line-height:1.7}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:8px 22px;box-shadow:var(--shadow)}
@@ -27,12 +32,20 @@ h1{font-size:26px;margin:0 0 6px;font-weight:700}
 button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;font:inherit;font-weight:600;transition:transform .15s ease}
 button:hover{transform:translateY(-1px)}button:active{transform:scale(.96)}
 .foot a{color:var(--accent);text-decoration:none;font-weight:600;margin-inline-start:auto}
+@media(max-width:560px){.brand-tools{margin-inline-start:0}.row{align-items:flex-start;flex-wrap:wrap}.row small{margin-inline-start:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="brand"><i>H</i><b>Hanfush <span>Chat</span></b><a href="./" id="backTop">المحادثة ←</a></div>
+<div class="brand"><i>H</i><b>Hanfush <span>Chat</span></b>
+<div class="brand-tools">
+<div class="lang-switch" role="group" aria-label="Language / اللغة">
+<button type="button" id="langAr" aria-pressed="true">العربية</button>
+<button type="button" id="langEn" aria-pressed="false">English</button>
+</div>
+<a href="./" id="backTop">المحادثة ←</a>
+</div></div>
 <h1 id="title">حالة الخادم</h1>
 <p class="sub" id="sub">حالة الخادم ومزوّدي النماذج، تُحدّث عند فتح الصفحة وكل دقيقة.</p>
 <div class="card" id="rows"><div class="row"><span class="dot"></span><b id="checking">جارٍ الفحص…</b></div></div>
@@ -40,34 +53,59 @@ button:hover{transform:translateY(-1px)}button:active{transform:scale(.96)}
 <a href="./" id="back">العودة إلى Hanfush Chat</a></div>
 </div>
 <script>
-let lang='ar';
-try{const s=JSON.parse(localStorage.getItem('hanfushChat:v2:settings')||'{}');
- if(s.theme)document.documentElement.dataset.theme=s.theme;
- if(s.language==='en'||s.lang==='en')lang='en';}catch(e){}
+let settings={};
+try{settings=JSON.parse(localStorage.getItem('hanfushChat:v2:settings')||'{}')||{};}catch(e){}
+if(settings.theme)document.documentElement.dataset.theme=settings.theme;
+const queryLang=new URLSearchParams(location.search).get('lang');
+let lang=(queryLang==='ar'||queryLang==='en')?queryLang:
+  (settings.lang==='ar'||settings.lang==='en')?settings.lang:
+  ((navigator.language||'ar').toLowerCase().startsWith('ar')?'ar':'en');
 const T={ar:{title:'حالة الخادم',sub:'حالة الخادم ومزوّدي النماذج، تُحدّث عند فتح الصفحة وكل دقيقة.',checking:'جارٍ الفحص…',refresh:'تحديث الآن',back:'العودة إلى Hanfush Chat',backTop:'المحادثة ←',down:'الخادم غير متصل',tryLater:'حاول بعد قليل',noKey:'لا مفتاح',ready:'جاهز',lastOk:'آخر رد ناجح ',at:'آخر فحص ',names:{groq:'Groq — Qwen 27B وGPT-OSS 120B',vaaya:'Vaaya — نماذج مجانية',kitani:'Kitani — نماذج Qwen',local:'Altare — النموذج المحلي Qwen3 1.7B'}},
 en:{title:'Server status',sub:'Server and model providers, refreshed on open and every minute.',checking:'Checking…',refresh:'Refresh now',back:'Back to Hanfush Chat',backTop:'← Chat',down:'Server disconnected',tryLater:'Try again shortly',noKey:'No key',ready:'Ready',lastOk:'Last success ',at:'Last check ',names:{groq:'Groq — Qwen 27B & GPT-OSS 120B',vaaya:'Vaaya — free models',kitani:'Kitani — Qwen models',local:'Altare — local Qwen3 1.7B'}}};
-const d=T[lang];
-document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-document.title='Hanfush Chat — '+d.title;
-for(const id of['title','sub','checking','refresh','back','backTop'])document.getElementById(id).textContent=d[id];
-async function check(){
-  let backend='https://t-gcry5aue.go.altare.global',health=null;
-  try{const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
-    if(cfg.backend)backend=cfg.backend.replace(/\/$/,'');}catch(e){}
-  try{health=await (await fetch(backend+'/health',{cache:'no-store'})).json();}catch(e){}
-  const rows=document.getElementById('rows');
-  if(!health||!health.ok){
+let lastHealth=null,lastCheckedAt=null,hasChecked=false;
+function renderRows(){
+  const d=T[lang],rows=document.getElementById('rows');
+  if(!hasChecked){
+    rows.innerHTML='<div class="row"><span class="dot"></span><b>'+d.checking+'</b></div>';
+  }else if(!lastHealth||!lastHealth.ok){
     rows.innerHTML='<div class="row"><span class="dot bad"></span><b>'+d.down+'</b><small>'+d.tryLater+'</small></div>';
   }else{
-    const st=health.providers||{};
+    const st=lastHealth.providers||{};
     rows.innerHTML=Object.keys(d.names).map(k=>{
-      const hasKey=k==='local'||health[k];const last=st[k];
+      const hasKey=k==='local'||lastHealth[k];const last=st[k];
       const cls=!hasKey?'bad':(last&&!last.ok)?'':'ok';
       const note=!hasKey?d.noKey:last?(d.lastOk+new Date(last.at*1000).toLocaleTimeString(lang)):d.ready;
       return '<div class="row"><span class="dot '+cls+'"></span><b>'+d.names[k]+'</b><small>'+note+'</small></div>';
     }).join('');
   }
-  document.getElementById('at').textContent=d.at+new Date().toLocaleTimeString(lang);
+  document.getElementById('at').textContent=lastCheckedAt?d.at+lastCheckedAt.toLocaleTimeString(lang):'';
+}
+function applyLang(next,persist){
+  lang=next;const d=T[lang];
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title='Hanfush Chat — '+d.title;
+  for(const id of['title','sub','refresh','back','backTop'])document.getElementById(id).textContent=d[id];
+  document.getElementById('langAr').setAttribute('aria-pressed',String(lang==='ar'));
+  document.getElementById('langEn').setAttribute('aria-pressed',String(lang==='en'));
+  renderRows();
+  if(persist){
+    settings.lang=lang;
+    try{localStorage.setItem('hanfushChat:v2:settings',JSON.stringify(settings));}catch(e){}
+    const url=new URL(location.href);url.searchParams.set('lang',lang);
+    history.replaceState(null,'',url);
+  }
+}
+document.getElementById('langAr').onclick=()=>applyLang('ar',true);
+document.getElementById('langEn').onclick=()=>applyLang('en',true);
+applyLang(lang,false);
+async function check(){
+  let backend='https://t-gcry5aue.go.altare.global',health=null;
+  try{const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
+    if(cfg.backend)backend=cfg.backend.replace(/\/$/,'');}catch(e){}
+  try{health=await (await fetch(backend+'/health',{cache:'no-store'})).json();}catch(e){}
+  lastHealth=health;lastCheckedAt=new Date();hasChecked=true;
+  renderRows();
 }
 check();setInterval(check,60000);
 </script>
