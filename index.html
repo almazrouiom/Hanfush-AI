@@ -344,7 +344,7 @@ $('menuBtn').onclick=()=>{const s=$('side');s.classList.toggle('hidden');
 $('backdrop').onclick=closeSide;
 $('newBtn').onclick=newChat;
 function applyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('hanfushChatTheme',t);
- $('themeBtn').textContent=t==='dark'?T[lang].light:T[lang].dark}
+ $('themeBtn').textContent=(typeof T!=='undefined')?(t==='dark'?T[lang].light:T[lang].dark):(t==='dark'?'☀️ المظهر الفاتح':'🌙 المظهر الداكن')}
 $('themeBtn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 applyTheme(localStorage.getItem('hanfushChatTheme')||'light');
 if(innerWidth<=860)$('side').classList.add('hidden');
