@@ -75,7 +75,7 @@ function renderRows(){
       const hasKey=k==='local'||lastHealth[k];const last=st[k];
       const cls=!hasKey?'bad':(last&&!last.ok)?'':'ok';
       const note=!hasKey?d.noKey:last?(d.lastOk+new Date(last.at*1000).toLocaleTimeString(lang)):d.ready;
-      return '<div class="row"><span class="dot '+cls+'"></span><b>'+d.names[k]+'</b><small>'+note+'</small></div>';
+      return '<div class="row"><span class="dot '+cls+'"></span><b><bdi>'+d.names[k]+'</bdi></b><small>'+note+'</small></div>';
     }).join('');
   }
   document.getElementById('at').textContent=lastCheckedAt?d.at+lastCheckedAt.toLocaleTimeString(lang):'';
