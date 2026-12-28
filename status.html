@@ -3,50 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HanfushCode — حالة المزوّدين</title>
+<title>Hanfush Chat — حالة الخادم</title>
 <style>
-body{margin:0;background:#0b0a12;color:#f2f0ff;font-family:system-ui,"Noto Sans Arabic",Tahoma,sans-serif;padding:28px 18px}
-.wrap{max-width:640px;margin:0 auto}
-h1{font-size:22px;margin:0 0 4px}.sub{color:#a5a3c0;margin:0 0 22px;font-size:14px}
-.card{background:#13121c;border:1px solid rgba(167,139,250,.16);border-radius:14px;padding:6px 18px}
-.row{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid rgba(167,139,250,.12)}
-.row:last-child{border-bottom:0}.row b{flex:1;font-size:15px}.row small{color:#a5a3c0}
-.dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:0 0 10px}
-.ok{background:#34d399}.bad{background:#f87171}
-a{color:#a78bfa}button{background:#26243a;color:#f2f0ff;border:0;border-radius:9px;padding:8px 16px;cursor:pointer;font:inherit}
-.foot{margin-top:18px;display:flex;gap:12px;align-items:center;color:#a5a3c0;font-size:13px}
+:root{--bg:#faf9f5;--surface:#fff;--text:#1f1e1d;--muted:#6b6a66;--border:#e8e4da;--accent:#c96442;--accent-soft:#f3e2d9;--ok:#5a8a4f;--bad:#c0392b;--warn:#d97706;--shadow:0 12px 34px rgba(90,70,40,.10)}
+html[data-theme=dark]{--bg:#1f1e1d;--surface:#2a2927;--text:#f5f1ea;--muted:#b8b2a7;--border:#3d3a36;--accent:#e08a68;--accent-soft:#4a332a;--shadow:0 12px 34px rgba(0,0,0,.35)}
+*{box-sizing:border-box;transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic",system-ui,Tahoma,sans-serif;padding:28px 18px 48px}
+.wrap{max-width:640px;margin:0 auto;animation:fadeUp .55s cubic-bezier(.2,.8,.25,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:19px;background:linear-gradient(135deg,#d97757,#c96442 55%,#a84e2e);box-shadow:0 6px 18px rgba(201,100,66,.35)}
+.brand b{font-size:19px}.brand b span{color:var(--accent)}
+.brand a{margin-inline-start:auto;color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+h1{font-size:26px;margin:0 0 6px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 22px;font-size:14.5px;line-height:1.7}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:8px 22px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--border);animation:fadeUp .45s both}
+.row:last-child{border-bottom:0}.row b{flex:1;font-size:15px;font-weight:600}.row small{color:var(--muted);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--warn);flex:0 0 10px}
+.ok{background:var(--ok);animation:pulse 2.4s infinite}.bad{background:var(--bad)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(90,138,79,.45)}50%{box-shadow:0 0 0 6px rgba(90,138,79,0)}}
+.foot{margin-top:20px;display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px;flex-wrap:wrap}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;font:inherit;font-weight:600;transition:transform .15s ease}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.96)}
+.foot a{color:var(--accent);text-decoration:none;font-weight:600;margin-inline-start:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>حالة HanfushCode</h1>
-<p class="sub">حالة الخادم ومزوّدي النماذج، تُحدّث عند فتح الصفحة وكل دقيقة.</p>
-<div class="card" id="rows"><div class="row"><b>جارٍ الفحص…</b></div></div>
-<div class="foot"><button onclick="check()">تحديث الآن</button><span id="at"></span>
-<span style="margin-inline-start:auto"><a href="./">العودة إلى HanfushCode</a></span></div>
+<div class="brand"><i>H</i><b>Hanfush <span>Chat</span></b><a href="./" id="backTop">المحادثة ←</a></div>
+<h1 id="title">حالة الخادم</h1>
+<p class="sub" id="sub">حالة الخادم ومزوّدي النماذج، تُحدّث عند فتح الصفحة وكل دقيقة.</p>
+<div class="card" id="rows"><div class="row"><span class="dot"></span><b id="checking">جارٍ الفحص…</b></div></div>
+<div class="foot"><button onclick="check()" id="refresh">تحديث الآن</button><span id="at"></span>
+<a href="./" id="back">العودة إلى Hanfush Chat</a></div>
 </div>
 <script>
-const NAMES={groq:'Groq — Qwen 27B وGPT-OSS 120B',vaaya:'Vaaya — 4 نماذج مجانية',
- kitani:'Kitani — 4 نماذج Qwen',local:'Altare — النموذج المحلي Qwen3 1.7B'};
+let lang='ar';
+try{const s=JSON.parse(localStorage.getItem('hanfushChat:v2:settings')||'{}');
+ if(s.theme)document.documentElement.dataset.theme=s.theme;
+ if(s.language==='en'||s.lang==='en')lang='en';}catch(e){}
+const T={ar:{title:'حالة الخادم',sub:'حالة الخادم ومزوّدي النماذج، تُحدّث عند فتح الصفحة وكل دقيقة.',checking:'جارٍ الفحص…',refresh:'تحديث الآن',back:'العودة إلى Hanfush Chat',backTop:'المحادثة ←',down:'الخادم غير متصل',tryLater:'حاول بعد قليل',noKey:'لا مفتاح',ready:'جاهز',lastOk:'آخر رد ناجح ',at:'آخر فحص ',names:{groq:'Groq — Qwen 27B وGPT-OSS 120B',vaaya:'Vaaya — نماذج مجانية',kitani:'Kitani — نماذج Qwen',local:'Altare — النموذج المحلي Qwen3 1.7B'}},
+en:{title:'Server status',sub:'Server and model providers, refreshed on open and every minute.',checking:'Checking…',refresh:'Refresh now',back:'Back to Hanfush Chat',backTop:'← Chat',down:'Server disconnected',tryLater:'Try again shortly',noKey:'No key',ready:'Ready',lastOk:'Last success ',at:'Last check ',names:{groq:'Groq — Qwen 27B & GPT-OSS 120B',vaaya:'Vaaya — free models',kitani:'Kitani — Qwen models',local:'Altare — local Qwen3 1.7B'}}};
+const d=T[lang];
+document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+document.title='Hanfush Chat — '+d.title;
+for(const id of['title','sub','checking','refresh','back','backTop'])document.getElementById(id).textContent=d[id];
 async function check(){
-  let backend='https://t-cmad5sd9.go.altare.global',health=null;
+  let backend='https://t-gcry5aue.go.altare.global',health=null;
   try{const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
     if(cfg.backend)backend=cfg.backend.replace(/\/$/,'');}catch(e){}
   try{health=await (await fetch(backend+'/health',{cache:'no-store'})).json();}catch(e){}
   const rows=document.getElementById('rows');
   if(!health||!health.ok){
-    rows.innerHTML='<div class="row"><span class="dot bad"></span><b>الخادم غير متصل</b><small>حاول بعد قليل</small></div>';
+    rows.innerHTML='<div class="row"><span class="dot bad"></span><b>'+d.down+'</b><small>'+d.tryLater+'</small></div>';
   }else{
     const st=health.providers||{};
-    rows.innerHTML=Object.keys(NAMES).map(k=>{
-      const hasKey=k==='local'||health[k];
-      const last=st[k];
+    rows.innerHTML=Object.keys(d.names).map(k=>{
+      const hasKey=k==='local'||health[k];const last=st[k];
       const cls=!hasKey?'bad':(last&&!last.ok)?'':'ok';
-      const note=!hasKey?'لا مفتاح':last?('آخر رد ناجح '+new Date(last.at*1000).toLocaleTimeString('ar')):'جاهز';
-      return '<div class="row"><span class="dot '+cls+'"></span><b>'+NAMES[k]+'</b><small>'+note+'</small></div>';
+      const note=!hasKey?d.noKey:last?(d.lastOk+new Date(last.at*1000).toLocaleTimeString(lang)):d.ready;
+      return '<div class="row"><span class="dot '+cls+'"></span><b>'+d.names[k]+'</b><small>'+note+'</small></div>';
     }).join('');
   }
-  document.getElementById('at').textContent='آخر فحص '+new Date().toLocaleTimeString('ar');
+  document.getElementById('at').textContent=d.at+new Date().toLocaleTimeString(lang);
 }
 check();setInterval(check,60000);
 </script>
