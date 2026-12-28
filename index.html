@@ -97,6 +97,30 @@ header{border-bottom:1px solid var(--line);background:var(--bg)}
 #presetBtn{order:1}#modelBtn{order:2}#agentBtn{order:3}#micBtn{order:4}#attachBtn{order:5}
 #charCount{order:6}.comp-row>span{order:7}#sendBtn{order:8}
 #input:focus-visible{outline:none!important}
+
+/* Hanfush Chat interface v6: warm cream + terracotta, inspired layout */
+:root{--bg:#faf9f5;--panel:#f5f0e8;--panel2:#efe9dd;--panel3:#e8e0d0;--text:#2d2a26;--muted:#7a7264;--line:#e3dccd;--accent:#c96442;--accent2:#b4552f;--danger:#c0392b;--ok:#5a8a4f;--shadow:0 10px 34px rgba(90,70,40,.14)}
+html[data-theme="dark"]{--bg:#262624;--panel:#2f2e2b;--panel2:#3a3936;--panel3:#454440;--text:#f0ece2;--muted:#a8a294;--line:#45423c;--accent:#d97757;--accent2:#c96442;--shadow:0 10px 34px rgba(0,0,0,.4)}
+body{background:var(--bg)}
+#sidebar{background:var(--panel)}
+#main{background:var(--bg)}
+header{background:var(--bg);border-bottom:0}
+#wordmark{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:0;background:none;-webkit-background-clip:initial;color:var(--text);font-size:clamp(30px,6vw,46px)}
+#wordmark b{color:var(--accent)}
+#composer{background:#fff;border:1px solid var(--line);border-radius:24px;padding:16px 18px 12px;box-shadow:var(--shadow)}
+html[data-theme="dark"] #composer{background:var(--panel2)}
+#composer:focus-within{border-color:var(--accent);box-shadow:var(--shadow),0 0 0 2px rgba(201,100,66,.25)}
+#sendBtn{background:var(--accent);border-radius:50%;width:38px;height:38px;flex-basis:38px}
+#sendBtn:hover{background:var(--accent2)}
+.msg.user .bubble{background:var(--panel2);border:0;border-radius:18px}
+.chip-sugg{background:transparent;border:1px solid var(--line);border-radius:999px}
+.chip-sugg:hover{border-color:var(--accent);color:var(--accent)}
+.chat-item.active{background:var(--panel3);box-shadow:none}
+.pill:hover{background:var(--panel2)}
+#agentBtn{background:var(--panel2)}
+.card{background:#fff}
+html[data-theme="dark"] .card{background:var(--panel)}
+::selection{background:rgba(201,100,66,.28)}
 </style>
 </head>
 <body>
@@ -175,11 +199,11 @@ const input=$('input'),log=$('log'),welcome=$('welcome'),scrollEl=$('scroll'),se
 let API_BASE='',health={};
 
 /* ---------- Settings ---------- */
-const DEFAULTS={theme:'dark',lang:'ar',layout:'sidebar',newSession:'current',worktree:'main',
+const DEFAULTS={theme:'light',lang:'ar',layout:'sidebar',newSession:'current',worktree:'main',
 autoAccept:false,showAgent:true,followUp:'steer',notify:false,extensions:true,experimental:true,
 browser:true};
 let S={...DEFAULTS};
-try{S={...DEFAULTS,...JSON.parse(localStorage.getItem('hanfushSettings')||'{}')};}catch(e){}
+try{S={...DEFAULTS,...JSON.parse(localStorage.getItem('hanfushSettings')||'{}')};if(!localStorage.getItem('hanfushUiV6')){S.theme='light';localStorage.setItem('hanfushUiV6','1');localStorage.setItem('hanfushSettings',JSON.stringify(S));}}catch(e){}
 function saveS(){localStorage.setItem('hanfushSettings',JSON.stringify(S));applySettings();if(window._toastReady)toast('تم حفظ الإعدادات');}
 const I18N={
  ar:{newSession:'جلسة جديدة',home:'الرئيسية',searchSessions:'البحث في الجلسات',automations:'عمليات الأتمتة',
