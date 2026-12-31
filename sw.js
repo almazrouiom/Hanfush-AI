@@ -1,4 +1,4 @@
-const CACHE = 'hanfushcode-v21';
+const CACHE = 'hanfushcode-v22';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>

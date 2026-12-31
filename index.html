@@ -262,6 +262,54 @@
   .typing span:nth-child(3){animation-delay:.32s}
   @keyframes typingBounce{0%,100%{opacity:.25;transform:translateY(0)}45%{opacity:1;transform:translateY(-5px)}}
 
+  /* ================= Model race ================= */
+  .race-note{
+    display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+    color:var(--accent-ink);font-size:.83rem;font-weight:600;line-height:1.7;padding:11px 8px 0;
+    animation:fadeSlide .35s ease both;
+  }
+  .race-note svg{flex:none;color:var(--accent)}
+  .race-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .race-card{
+    border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:13px 14px;
+    display:flex;flex-direction:column;gap:8px;min-width:0;animation:fadeSlide .35s ease both;
+    transition:background-color .3s ease,border-color .3s ease;
+  }
+  .race-card.is-chosen{border-color:var(--accent);background:var(--accent-soft)}
+  .race-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .race-name{font-weight:700;font-size:.93rem;line-height:1.45}
+  .race-fastest{
+    font-size:.68rem;font-weight:700;color:#fff8f2;background:var(--accent);
+    border-radius:999px;padding:2px 9px;line-height:1.6;white-space:nowrap;
+  }
+  .race-meta{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:.76rem;color:var(--muted);align-items:center}
+  .race-status{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .race-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+  .race-status.is-writing::before{background:var(--accent);animation:dotBlink 1s ease-in-out infinite}
+  .race-status.is-done::before{background:var(--ok)}
+  .race-status.is-failed::before{background:var(--off)}
+  .race-provider{word-break:break-word}
+  .race-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ai-body.race-body{
+    font-size:.94rem;line-height:1.85;max-height:330px;overflow-y:auto;min-height:46px;
+    scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;padding-inline-end:2px;
+  }
+  .race-body.is-collapsed{display:none}
+  .race-error{color:var(--danger)}
+  .race-muted{color:var(--muted)}
+  .race-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+  .mini-btn.race-choose{
+    border-color:var(--accent);background:var(--panel);color:var(--accent-ink);font-weight:700;
+  }
+  .mini-btn.race-choose:hover{background:var(--accent);color:#fff8f2;border-color:var(--accent)}
+  .mini-btn.race-choose:disabled{opacity:.85;cursor:default;transform:none}
+  .mini-btn.race-choose:disabled:hover{background:var(--panel);color:var(--accent-ink)}
+  .race-retry{margin-top:12px}
+  @media (max-width:640px){
+    .race-grid{grid-template-columns:minmax(0,1fr)}
+    .ai-body.race-body{max-height:300px}
+  }
+
   /* ================= Composer ================= */
   .composer-zone{padding:8px 0 14px;background:linear-gradient(to top,var(--bg) 78%,transparent)}
   .composer{
@@ -637,6 +685,10 @@
           </div>
         </div>
 
+        <div class="race-note hidden" id="raceNote" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+          <span id="raceNoteText"></span>
+        </div>
         <div class="chips" id="chips"></div>
         <p class="under-note" data-i18n="underNote">محادثة حقيقية عبر Hanfush AI — قد تخطئ النماذج أحياناً، فتحقق من المعلومات المهمة.</p>
       </div>
@@ -756,6 +808,7 @@
   /* ================= Data ================= */
   var MODELS = [
     {id:"auto",             ar:"تلقائي",                    en:"Auto",                      descAr:"أفضل نموذج متاح",        descEn:"Best available model"},
+    {id:"race",             ar:"سباق النماذج",              en:"Model Race",                descAr:"5 نماذج تتسابق على نفس السؤال", descEn:"5 models race on the same question"},
     {id:"gptoss",           ar:"GPT-OSS 120B",              en:"GPT-OSS 120B",              descAr:"سريع وقوي في البرمجة",   descEn:"Fast and strong at coding"},
     {id:"groq",             ar:"Qwen 27B",                  en:"Qwen 27B",                  descAr:"عربية نظيفة",            descEn:"Clean Arabic"},
     {id:"vaaya-deepseek",   ar:"DeepSeek V4.1 Flash",       en:"DeepSeek V4.1 Flash",       descAr:"تفكير عميق",             descEn:"Deep reasoning"},
@@ -767,6 +820,9 @@
     {id:"kitani-qwen4-abl", ar:"Qwen4 35B Abliterated",     en:"Qwen4 35B Abliterated",     descAr:"عبر Kitani",              descEn:"Via Kitani", explicit:true},
     {id:"local",            ar:"محلي Qwen3 1.7B",           en:"Local Qwen3 1.7B",          descAr:"على الخادم نفسه",        descEn:"Runs on the server itself"}
   ];
+  /* Model Race runs these five only — the uncensored models are never in
+     the race and stay explicit-choice only, exactly as before. */
+  var RACE_MODELS = ["groq", "gptoss", "vaaya-deepseek", "kitani-qwen4", "local"];
   var PRESETS = [
     {id:"general",   ar:"عام",        en:"General",        sysAr:"",                                            sysEn:""},
     {id:"writing",   ar:"كتابة",      en:"Writing",        sysAr:"اكتب بأسلوب واضح ومقنع.",                     sysEn:"Write in a clear, persuasive style."},
@@ -817,6 +873,12 @@
       importMsg:function(n){ return "سيستبدل الاستيراد محادثاتك الحالية بـ " + n + " محادثة من الملف. متابعة؟"; },
       busyWait:"انتظر انتهاء الرد الحالي أولاً.",
       modelMenuTitle:"اختر النموذج", presetMenuTitle:"أسلوب الرد", explicitOnly:"اختيار صريح فقط",
+      raceNote:"سباق النماذج مفعّل: سيُرسل سؤالك إلى 5 نماذج دفعة واحدة، فيستهلك حصة 5 نماذج معاً.",
+      raceWaiting:"ينتظر دوره", raceWriting:"يكتب…", raceDone:"اكتمل", raceFailed:"فشل", raceStopped:"توقّف",
+      raceFastest:"الأسرع", raceChoose:"اختر هذا الرد", raceChosen:"الرد المختار ✓",
+      raceShow:"عرض الرد", raceHide:"إخفاء الرد",
+      raceSeconds:function(n){ return n.toFixed(1) + " ث"; },
+      raceAllFailed:"لم يصل أي رد في هذا السباق. يمكنك إعادة المحاولة.",
       chips:[
         {label:"كتابة", prompt:"ساعدني في كتابة: "},
         {label:"برمجة", prompt:"ساعدني في برمجة: "},
@@ -865,6 +927,12 @@
       importMsg:function(n){ return "Importing will replace your current chats with " + n + " chat(s) from the file. Continue?"; },
       busyWait:"Wait for the current reply to finish first.",
       modelMenuTitle:"Choose a model", presetMenuTitle:"Reply style", explicitOnly:"Explicit choice only",
+      raceNote:"Model Race is on: your question goes to 5 models at once, using 5 models' quota together.",
+      raceWaiting:"Waiting", raceWriting:"Writing…", raceDone:"Done", raceFailed:"Failed", raceStopped:"Stopped",
+      raceFastest:"Fastest", raceChoose:"Choose this reply", raceChosen:"Chosen reply ✓",
+      raceShow:"Show reply", raceHide:"Hide reply",
+      raceSeconds:function(n){ return n.toFixed(1) + "s"; },
+      raceAllFailed:"No reply arrived in this race. You can try again.",
       chips:[
         {label:"Write", prompt:"Help me write: "},
         {label:"Code", prompt:"Help me code: "},
@@ -910,9 +978,31 @@
         var role = (m.role === "user") ? "user" : ((m.role === "assistant" || m.role === "ai") ? "assistant" : null);
         if(!role) return;
         var content = String(m.content != null ? m.content : (m.text != null ? m.text : "")).slice(0,40000);
-        if(!content) return;
+        var race = null;
+        if(role === "assistant" && Array.isArray(m.race)){
+          race = [];
+          m.race.slice(0, RACE_MODELS.length).forEach(function(r){
+            if(!r || typeof r !== "object" || RACE_MODELS.indexOf(r.model) === -1) return;
+            var status = ["done","failed","stopped"].indexOf(r.status) !== -1 ? r.status : "stopped";
+            race.push({
+              model:r.model,
+              provider:String(r.provider || "").slice(0,60),
+              status:status,
+              seconds:typeof r.seconds === "number" && isFinite(r.seconds) ? r.seconds : null,
+              content:String(r.content || "").slice(0,40000),
+              error:String(r.error || "").slice(0,500),
+              fastest:!!r.fastest
+            });
+          });
+          if(!race.length) race = null;
+        }
+        if(!content && !race) return;
         var msg = {role:role, content:content};
         if(m.provider) msg.provider = String(m.provider).slice(0,60);
+        if(race){
+          msg.race = race;
+          if(RACE_MODELS.indexOf(m.raceChosen) !== -1) msg.raceChosen = m.raceChosen;
+        }
         msgs.push(msg);
       });
       var now = Date.now();
@@ -1126,22 +1216,23 @@
         .then(function(){ if(timer) clearTimeout(timer); });
     });
   }
-  function chatPayload(text, history, stream){
+  function chatPayload(text, history, stream, opts){
     var preset = presetById(settings.preset);
+    opts = opts || {};
     return {
       message:text,
       history:history.slice(-10).map(function(m){ return {role:m.role, content:String(m.content).slice(0,2000)}; }),
       stream:stream,
-      model:settings.model,
-      mode:settings.mode === "plan" ? "plan" : "coding",
-      preset:settings.lang === "ar" ? preset.sysAr : preset.sysEn
+      model:opts.model || settings.model,
+      mode:(opts.mode || settings.mode) === "plan" ? "plan" : "coding",
+      preset:opts.preset != null ? opts.preset : (settings.lang === "ar" ? preset.sysAr : preset.sysEn)
     };
   }
-  function postChat(base, text, history, stream, signal){
+  function postChat(base, text, history, stream, signal, opts){
     return fetch(base + "/api/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(chatPayload(text, history, stream)),
+      body:JSON.stringify(chatPayload(text, history, stream, opts)),
       signal:signal
     });
   }
@@ -1208,6 +1299,8 @@
     $("langTopAr").setAttribute("aria-pressed", settings.lang === "ar" ? "true" : "false");
     $("langTopEn").setAttribute("aria-pressed", settings.lang === "en" ? "true" : "false");
     document.title = t().docTitle;
+    $("raceNote").classList.toggle("hidden", settings.model !== "race");
+    $("raceNoteText").textContent = t().raceNote;
     var conv = activeChat();
     topTitle.textContent = conv && conv.title ? conv.title : t().newChat;
   }
@@ -1313,7 +1406,8 @@
   }
   function addActions(shell, conv, msgIndex, withFollowups){
     var convRef = conv, msg = conv.messages[msgIndex];
-    if(!msg) return;
+    if(!msg || !msg.content || shell._actionsAdded) return;
+    shell._actionsAdded = true;
     if(msg.provider){
       shell.main.appendChild(el("div", "provider-meta", t().via + " " + msg.provider));
     }
@@ -1363,8 +1457,25 @@
   function appendAssistantMessage(conv, msgIndex, withFollowups){
     var msg = conv.messages[msgIndex];
     var shell = assistantShell();
-    shell.body.innerHTML = renderMarkdown(msg.content);
     messagesEl.appendChild(shell.wrap);
+    if(msg.race){
+      buildRaceUI(shell, conv, msg);
+      /* A saved race where every model failed keeps its retry button. */
+      if(!msg.content && msg.race.every(function(r){ return r.status === "failed"; })){
+        var userIdx = -1;
+        for(var i = msgIndex - 1; i >= 0; i--){
+          if(conv.messages[i].role === "user"){ userIdx = i; break; }
+        }
+        if(userIdx !== -1){
+          var history = conv.messages.slice(0, userIdx)
+            .filter(function(m){ return !(m.role === "assistant" && m.race && !m.content); })
+            .slice(-10)
+            .map(function(m){ return {role:m.role, content:m.content}; });
+          addRaceRetry(shell, conv, msg, conv.messages[userIdx].content, history);
+        }
+      }
+    }
+    else shell.body.innerHTML = renderMarkdown(msg.content);
     addActions(shell, conv, msgIndex, withFollowups);
     return shell;
   }
@@ -1381,6 +1492,228 @@
     }
     showThreadOrEmpty();
     scrollDown(true);
+  }
+
+  /* ================= Model race ================= */
+  function raceStatusText(status){
+    if(status === "waiting") return t().raceWaiting;
+    if(status === "writing") return t().raceWriting;
+    if(status === "done") return t().raceDone;
+    if(status === "failed") return t().raceFailed;
+    return t().raceStopped;
+  }
+  function buildRaceUI(shell, conv, msg){
+    shell.body.innerHTML = "";
+    shell._raceRefs = {};
+    shell._raceExpanded = shell._raceExpanded || {};
+    var grid = el("div", "race-grid");
+    msg.race.forEach(function(result){
+      var model = modelById(result.model);
+      var card = el("section", "race-card");
+      card.setAttribute("aria-label", settings.lang === "ar" ? model.ar : model.en);
+
+      var head = el("div", "race-head");
+      head.appendChild(el("span", "race-name", settings.lang === "ar" ? model.ar : model.en));
+      var fastest = el("span", "race-fastest hidden", t().raceFastest);
+      head.appendChild(fastest);
+      card.appendChild(head);
+
+      var meta = el("div", "race-meta");
+      var status = el("span", "race-status");
+      var provider = el("span", "race-provider");
+      var time = el("span", "race-time");
+      meta.appendChild(status);
+      meta.appendChild(provider);
+      meta.appendChild(time);
+      card.appendChild(meta);
+
+      var body = el("div", "ai-body race-body");
+      body.setAttribute("dir", "auto");
+      card.appendChild(body);
+
+      var foot = el("div", "race-foot");
+      var chooseBtn = el("button", "mini-btn race-choose");
+      chooseBtn.type = "button";
+      chooseBtn.addEventListener("click", function(){ chooseRaceReply(shell, conv, msg, result); });
+      var toggleBtn = el("button", "mini-btn hidden");
+      toggleBtn.type = "button";
+      toggleBtn.addEventListener("click", function(){
+        shell._raceExpanded[result.model] = !shell._raceExpanded[result.model];
+        refreshRaceChoice(shell, msg);
+      });
+      foot.appendChild(chooseBtn);
+      foot.appendChild(toggleBtn);
+      card.appendChild(foot);
+
+      shell._raceRefs[result.model] = {
+        card:card, fastest:fastest, status:status, provider:provider, time:time,
+        body:body, chooseBtn:chooseBtn, toggleBtn:toggleBtn
+      };
+      grid.appendChild(card);
+    });
+    shell.body.appendChild(grid);
+    msg.race.forEach(function(result){ updateRaceCard(shell, msg, result); });
+    refreshRaceChoice(shell, msg);
+  }
+  function updateRaceCard(shell, msg, result){
+    var refs = shell._raceRefs && shell._raceRefs[result.model];
+    if(!refs) return;
+    refs.fastest.classList.toggle("hidden", !result.fastest);
+    refs.status.textContent = raceStatusText(result.status);
+    refs.status.className = "race-status is-" + result.status;
+    refs.provider.textContent = result.provider ? t().via + " " + result.provider : "";
+    refs.provider.classList.toggle("hidden", !result.provider);
+    refs.time.textContent = result.seconds != null ? t().raceSeconds(result.seconds) : "";
+    refs.time.classList.toggle("hidden", result.seconds == null);
+    if(result.status === "done"){
+      refs.body.innerHTML = renderMarkdown(result.content);
+    } else if(result.status === "failed"){
+      refs.body.innerHTML = "";
+      refs.body.appendChild(el("span", "race-error", result.error || t().serverError));
+    } else if(result.status === "writing"){
+      refs.body.innerHTML = '<div class="typing" role="status" aria-label="…"><span></span><span></span><span></span></div>';
+    } else if(result.status === "stopped"){
+      refs.body.innerHTML = "";
+      refs.body.appendChild(el("span", "race-muted", t().raceStopped));
+    } else {
+      refs.body.innerHTML = "";
+      refs.body.appendChild(el("span", "race-muted", t().raceWaiting + "…"));
+    }
+    refreshRaceChoice(shell, msg);
+  }
+  function refreshRaceChoice(shell, msg){
+    if(!shell._raceRefs) return;
+    msg.race.forEach(function(result){
+      var refs = shell._raceRefs[result.model];
+      if(!refs) return;
+      var chosen = msg.raceChosen === result.model;
+      var otherChosen = !!msg.raceChosen && !chosen;
+      refs.card.classList.toggle("is-chosen", chosen);
+      var collapsed = otherChosen && result.status === "done" && !shell._raceExpanded[result.model];
+      refs.body.classList.toggle("is-collapsed", collapsed);
+      refs.chooseBtn.classList.toggle("hidden", result.status !== "done");
+      refs.chooseBtn.disabled = chosen;
+      refs.chooseBtn.textContent = chosen ? t().raceChosen : t().raceChoose;
+      var showToggle = otherChosen && result.status === "done";
+      refs.toggleBtn.classList.toggle("hidden", !showToggle);
+      refs.toggleBtn.textContent = collapsed ? t().raceShow : t().raceHide;
+      refs.toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    });
+  }
+  function chooseRaceReply(shell, conv, msg, result){
+    if(result.status !== "done" || !result.content) return;
+    var model = modelById(result.model);
+    msg.content = result.content;
+    msg.provider = result.provider || (settings.lang === "ar" ? model.ar : model.en);
+    msg.raceChosen = result.model;
+    conv.updatedAt = Date.now();
+    saveChats();
+    renderList();
+    refreshRaceChoice(shell, msg);
+    var meta = shell.main.querySelector(".provider-meta");
+    if(meta) meta.textContent = t().via + " " + msg.provider;
+    addActions(shell, conv, conv.messages.indexOf(msg), true);
+  }
+  function addRaceRetry(shell, conv, msg, text, history){
+    if(shell.main.querySelector(".race-retry")) return;
+    var row = el("div", "ai-actions race-retry");
+    row.appendChild(el("span", "race-muted", t().raceAllFailed));
+    var btn = el("button", "mini-btn retry-btn", t().retry);
+    btn.type = "button";
+    btn.addEventListener("click", function(){
+      if(busy){ toast(t().busyWait); return; }
+      msg.race.forEach(function(r){
+        r.provider = ""; r.status = "waiting"; r.seconds = null;
+        r.content = ""; r.error = ""; r.fastest = false;
+      });
+      shell._raceExpanded = {};
+      buildRaceUI(shell, conv, msg);
+      runRace(conv, text, history, shell, msg);
+    });
+    row.appendChild(btn);
+    shell.main.appendChild(row);
+  }
+  function runRace(conv, text, history, shell, msg){
+    var oldRetry = shell.main.querySelector(".race-retry");
+    if(oldRetry) oldRetry.remove();
+    setBusy(true);
+    controller = ("AbortController" in window) ? new AbortController() : null;
+    var signal = controller ? controller.signal : undefined;
+    /* Same message, history, mode and style for every racer — snapshotted
+       now so changing the controls mid-race cannot skew later starters. */
+    var preset = presetById(settings.preset);
+    var snapshot = {
+      mode:settings.mode,
+      preset:settings.lang === "ar" ? preset.sysAr : preset.sysEn
+    };
+    scrollDown(true);
+
+    /* The server rate-limits POST /api/chat to one start per 2s per client,
+       so the five requests start staggered 2.1s apart and then overlap. */
+    var runs = msg.race.map(function(result, i){
+      return abortableDelay(i * 2100, signal).then(function(){
+        result.status = "writing";
+        updateRaceCard(shell, msg, result);
+        scrollDown();
+        var startedAt = Date.now();
+        return resolveBackend()
+          .then(function(base){
+            return postChat(base, text, history, false, signal, {
+              model:result.model, mode:snapshot.mode, preset:snapshot.preset
+            });
+          })
+          .then(function(res){
+            if(!res.ok){
+              return serverErrorMessage(res).then(function(message){
+                var err = new Error(message); err.isHttp = true; throw err;
+              });
+            }
+            return res.json();
+          })
+          .then(function(data){
+            var reply = data && data.reply ? String(data.reply) : "";
+            if(!reply.trim()){
+              var err = new Error(t().emptyReply); err.isHttp = true; throw err;
+            }
+            result.content = reply;
+            result.provider = data && data.provider ? String(data.provider) : "";
+            result.seconds = (Date.now() - startedAt) / 1000;
+            result.status = "done";
+            if(!msg.race.some(function(r){ return r.fastest; })) result.fastest = true;
+            setConn("online");
+          })
+          .catch(function(err){
+            result.seconds = (Date.now() - startedAt) / 1000;
+            if(err && err.name === "AbortError"){
+              result.status = "stopped";
+            } else {
+              result.status = "failed";
+              result.error = err && err.isHttp ? err.message : t().networkError;
+            }
+          });
+      }).catch(function(err){
+        /* Aborted while still queued behind the stagger. */
+        if(result.status === "waiting") result.status = "stopped";
+      }).then(function(){
+        updateRaceCard(shell, msg, result);
+        conv.updatedAt = Date.now();
+        saveChats();
+        scrollDown();
+      });
+    });
+
+    Promise.all(runs).then(function(){
+      setBusy(false);
+      controller = null;
+      var anyDone = msg.race.some(function(r){ return r.status === "done"; });
+      var anyFailed = msg.race.some(function(r){ return r.status === "failed"; });
+      if(anyDone) setConn("online");
+      else if(anyFailed && !msg.race.some(function(r){ return r.status === "stopped"; })) setConn("offline");
+      saveChats();
+      renderList();
+      if(!anyDone && anyFailed) addRaceRetry(shell, conv, msg, text, history);
+      scrollDown();
+    });
   }
 
   /* ================= Chat flow ================= */
@@ -1555,7 +1888,12 @@
     if(!text) return;
     stopListening();
     var conv = ensureChat(text);
-    var history = conv.messages.slice(-10).map(function(m){ return {role:m.role, content:m.content}; });
+    /* An unchosen race reply never enters the next message's context;
+       only the reply the user picked (msg.content) does. */
+    var history = conv.messages
+      .filter(function(m){ return !(m.role === "assistant" && m.race && !m.content); })
+      .slice(-10)
+      .map(function(m){ return {role:m.role, content:m.content}; });
     if(!conv.messages.length) conv.title = text.replace(/\s+/g, " ").slice(0,42);
     conv.messages.push({role:"user", content:text});
     conv.updatedAt = Date.now();
@@ -1572,7 +1910,21 @@
     var shell = assistantShell();
     messagesEl.appendChild(shell.wrap);
     scrollDown(true);
-    requestReply(conv, text, history, shell);
+    if(settings.model === "race"){
+      var raceMsg = {
+        role:"assistant", content:"",
+        race:RACE_MODELS.map(function(id){
+          return {model:id, provider:"", status:"waiting", seconds:null, content:"", error:"", fastest:false};
+        })
+      };
+      conv.messages.push(raceMsg);
+      conv.updatedAt = Date.now();
+      saveChats();
+      buildRaceUI(shell, conv, raceMsg);
+      runRace(conv, text, history, shell, raceMsg);
+    } else {
+      requestReply(conv, text, history, shell);
+    }
   }
 
   /* ================= Menus ================= */
